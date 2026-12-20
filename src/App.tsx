@@ -1,6 +1,7 @@
 import { HashRouter, Link, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import About from './pages/About';
+import Made from './pages/Made';
 import { PageHead } from './pages/common';
 import { CountryIndex, CountryProfile } from './pages/Country';
 import Overview from './pages/Overview';
@@ -21,6 +22,7 @@ export function AppRoutes() {
         <Route path="/countries" element={<CountryIndex />} />
         <Route path="/countries/:iso" element={<CountryProfile />} />
         <Route path="/about" element={<About />} />
+        <Route path="/how-it-was-made" element={<Made />} />
         <Route path="*" element={<><PageHead title="Page not found">That page doesn't exist.</PageHead><Link to="/">Go to the overview</Link></>} />
       </Routes>
     </AppShell>

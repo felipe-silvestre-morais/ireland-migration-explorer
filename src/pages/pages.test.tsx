@@ -28,9 +28,16 @@ const PAGES: [string, RegExp][] = [
   ['/countries', /Countries/],
   ['/countries/BR', /Brazil/],
   ['/about', /About the data/],
+  ['/how-it-was-made', /Made with Claude/],
 ];
 
 test.each(PAGES)('%s renders its heading and charts load', async (path, heading) => {
   render(<MemoryRouter initialEntries={[path]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
   expect(await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 4000 })).toBeInTheDocument();
+});
+
+test('the navigation links to the page about how the site was made', async () => {
+  render(<MemoryRouter initialEntries={['/how-it-was-made']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findByRole('heading', { level: 1, name: /Made with Claude/ });
+  expect(screen.getAllByRole('link', { name: 'How it was made' })[0]).toHaveAttribute('href', '/how-it-was-made');
 });

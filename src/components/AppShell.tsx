@@ -16,6 +16,7 @@ export const NAV = [
   { to: '/asylum', label: 'Asylum' },
   { to: '/countries', label: 'Countries' },
   { to: '/about', label: 'About the data' },
+  { to: '/how-it-was-made', label: 'How it was made' },
 ];
 
 type Theme = 'light' | 'dark';
@@ -109,6 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div>
           Built from official statistics published by the CSO, Eurostat and the Department of Enterprise, Tourism and Employment.
           Figures are as published; see <NavLink to={{ pathname: '/about', search: location.search }}>About the data</NavLink> for definitions and caveats.
+          {' '}Made with Claude: <NavLink to={{ pathname: '/how-it-was-made', search: location.search }}>how it was made</NavLink>.
         </div>
       </footer>
     </>
