@@ -38,32 +38,31 @@ function useTheme(): [Theme, () => void] {
 }
 
 /** Keep the filters and the address bar in step, so any view can be shared as a link. */
-function UrlSync() {
+export function UrlSync() {
   const location = useLocation();
   const navigate = useNavigate();
   const filters = useFilters(useShallow(pickFilters));
   const set = useFilters((s) => s.set);
-  const ready = useRef(false);
+  const [known, setKnown] = useState<Set<string> | null>(null);
+  // The last query string this component wrote; anything else came from outside (a link, Back/Forward).
+  const written = useRef<string | null>(null);
 
   useEffect(() => {
-    let live = true;
-    loadCountries()
-      .then((c) => new Set(c.map((x) => x.iso)))
-      .catch(() => undefined)
-      .then((known) => {
-        if (!live) return;
-        set(fromSearch(location.search, known));
-        ready.current = true;
-      });
-    return () => { live = false; };
-    // Read the link once on arrival.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    loadCountries().then((c) => setKnown(new Set(c.map((x) => x.iso)))).catch(() => setKnown(new Set()));
   }, []);
+
+  useEffect(() => {
+    if (!known || location.search === written.current) return;
+    written.current = location.search;
+    set(fromSearch(location.search, known.size ? known : undefined));
+  }, [known, location.search, set]);
 
   const search = toSearch(filters);
   useEffect(() => {
-    if (ready.current && search !== location.search) navigate({ pathname: location.pathname, search }, { replace: true });
-  }, [search, location.pathname, location.search, navigate]);
+    if (!known || written.current === null || search === written.current) return;
+    written.current = search;
+    navigate({ pathname: location.pathname, search }, { replace: true });
+  }, [known, search, location.pathname, navigate]);
   return null;
 }
 

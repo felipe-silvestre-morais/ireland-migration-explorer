@@ -82,3 +82,8 @@ test('exclude drops values from a chart without touching user filters', () => {
   const r = query(citDs, f({ years: [2019, 2019] }), ['nat'], ctx, { exclude: { nat: ['BR'] } });
   expect(r.series).toEqual([{ key: ['PL'], value: 2 }]);
 });
+
+test('no coverage note when the user has not changed the default years', () => {
+  const r = query(citDs, { ...DEFAULT_FILTERS }, ['year'], ctx);
+  expect(r.coverageNote).toBeUndefined();
+});

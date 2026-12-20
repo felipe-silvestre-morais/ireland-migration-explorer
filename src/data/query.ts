@@ -59,7 +59,8 @@ export function query(ds: Dataset, f: Filters, groupBy: Dim[], ctx: QueryContext
     const [cLo, cHi] = ds.coverage;
     const lo = Math.max(f.years[0], cLo);
     const hi = Math.min(f.years[1], cHi);
-    if (f.years[0] < cLo || f.years[1] > cHi) {
+    const isDefault = f.years[0] === DEFAULT_FILTERS.years[0] && f.years[1] === DEFAULT_FILTERS.years[1];
+    if (!isDefault && (f.years[0] < cLo || f.years[1] > cHi)) {
       result.coverageNote = cLo === cHi ? `This source covers ${cLo} only.` : `This source covers ${cLo}–${cHi}.`;
     }
     if (lo > hi) {
