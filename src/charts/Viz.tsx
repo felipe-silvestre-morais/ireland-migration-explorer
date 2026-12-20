@@ -6,7 +6,7 @@ import type { Dim } from '../data/types';
 import { useFilters } from '../state/filters';
 import { useQuery, type PageData } from '../state/page';
 import { EChart, useChartTheme, type EChartHandle } from './EChart';
-import { mapOption, pyramidOption, rankOption, shareOption, timeSeriesOption } from './options';
+import { mapOption, pyramidOption, rankOption, shareOption, timeSeriesOption, categoryHeight } from './options';
 
 type Size = 'wide' | '8' | '4' | undefined;
 
@@ -65,6 +65,7 @@ export function RankCard(p: Common & { dim: Dim; top?: number; labelOf?: (k: str
     [r, t, p.top, p.labelOf, p.selected]);
   return card(option && (
     <EChart ref={chart} option={option} className={p.tall ? 'chart chart--tall' : 'chart'} ariaLabel={`${p.title}: ranking`}
+      minHeight={categoryHeight(option.yAxis.data)}
       onClick={p.onPick ? (e: any) => e.data?.key && p.onPick!(e.data.key) : undefined} />
   ));
 }
@@ -81,7 +82,8 @@ export function ShareCard(p: Common & { dim: Dim; part: Dim; labelOf?: (k: strin
   const { r, chart, card } = useCard(p, [p.dim, p.part]);
   const option = useMemo(() => r && r.status === 'ok' ? shareOption(r, t, { labelOf: p.labelOf, top: p.top, parts: p.parts }) : null,
     [r, t, p.labelOf, p.top, p.parts]);
-  return card(option && <EChart ref={chart} option={option} ariaLabel={`${p.title}: shares`} className={p.tall ? 'chart chart--tall' : 'chart'} />);
+  return card(option && <EChart ref={chart} option={option} ariaLabel={`${p.title}: shares`} className={p.tall ? 'chart chart--tall' : 'chart'}
+    minHeight={categoryHeight(option.yAxis.data) + 32} />);
 }
 
 export function MapCard(p: Common & { map: 'world' | 'ireland-counties'; dim: Dim; labelOf: (k: string) => string; onPick?: (key: string) => void }) {

@@ -115,6 +115,18 @@ export function timeSeriesOption(r: QueryResult, t: ChartTheme, o: TimeSeriesOpt
 }
 
 /** Keys: [category]. Horizontal bars, largest at the top. */
+const LABEL_WIDTH = 190;
+const CHARS_PER_LINE = 28; // ~12px Inter in LABEL_WIDTH
+
+/** Every category labelled; long names wrap onto more lines instead of being cut. */
+const categoryLabel = (t: ChartTheme) => ({ color: t.ink2, width: LABEL_WIDTH, overflow: 'break', interval: 0, lineHeight: 14, fontSize: 12 });
+
+/** Pixel height that fits these category labels (wrapped) with room for the axis. */
+export function categoryHeight(labels: string[]): number {
+  const rows = labels.reduce((h, l) => h + Math.max(22, Math.ceil(l.length / CHARS_PER_LINE) * 14 + 8), 0);
+  return rows + 56;
+}
+
 export function rankOption(r: QueryResult, t: ChartTheme, o: { top?: number; labelOf?: (k: string) => string; selected?: string[] }): any {
   const rows = [...r.series].filter((p) => p.value != null).sort((a, b) => (b.value ?? 0) - (a.value ?? 0)).slice(0, o.top ?? 15).reverse();
   const sel = new Set(o.selected ?? []);
@@ -124,7 +136,7 @@ export function rankOption(r: QueryResult, t: ChartTheme, o: { top?: number; lab
     grid: { ...base(t).grid, top: 8 },
     tooltip: { ...base(t).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' } },
     xAxis: valueAxis(t),
-    yAxis: { type: 'category', data: rows.map((p) => (o.labelOf ? o.labelOf(p.key[0]) : p.key[0])), axisLabel: { color: t.ink2, width: 170, overflow: 'truncate' }, axisTick: { show: false }, axisLine: { show: false } },
+    yAxis: { type: 'category', data: rows.map((p) => (o.labelOf ? o.labelOf(p.key[0]) : p.key[0])), axisLabel: categoryLabel(t), axisTick: { show: false }, axisLine: { show: false } },
     series: [{
       type: 'bar',
       barMaxWidth: 18,
@@ -164,7 +176,7 @@ export function shareOption(r: QueryResult, t: ChartTheme, o: { labelOf?: (k: st
     ...base(t),
     tooltip: { ...base(t).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v: number) => `${v.toFixed(0)}%` },
     xAxis: { type: 'value', max: 100, axisLabel: { color: t.ink3, formatter: '{value}%' }, splitLine: { lineStyle: { color: t.line } } },
-    yAxis: { type: 'category', data: cats.map((c) => (o.labelOf ? o.labelOf(c) : c)), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: t.ink2, width: 150, overflow: 'truncate' } },
+    yAxis: { type: 'category', data: cats.map((c) => (o.labelOf ? o.labelOf(c) : c)), axisTick: { show: false }, axisLine: { show: false }, axisLabel: categoryLabel(t) },
     grid: { ...base(t).grid, top: 40 },
     series: parts.map((part) => ({
       name: part, type: 'bar', stack: 's', barMaxWidth: 20,

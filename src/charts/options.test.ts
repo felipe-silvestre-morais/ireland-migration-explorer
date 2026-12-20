@@ -1,4 +1,4 @@
-import { timeSeriesOption, rankOption, pyramidOption, mapOption } from './options';
+import { categoryHeight,  timeSeriesOption, rankOption, pyramidOption, mapOption, shareOption } from './options';
 import type { QueryResult } from '../data/types';
 
 const theme = { ink: '#000', ink2: '#333', ink3: '#666', line: '#ddd', surface: '#fff', series: ['#a', '#b', '#c'], seq: ['#0', '#1', '#2', '#3', '#4'], accent: '#a' };
@@ -56,4 +56,27 @@ test('census-style series can show only the years that have data', () => {
   const o = timeSeriesOption(r([{ key: ['2011'], value: 1 }, { key: ['2016'], value: 2 }, { key: ['2022'], value: 3 }]), theme, { years: [2005, 2026], onlyDataYears: true });
   expect(o.xAxis.data).toEqual(['2011', '2016', '2022']);
   expect(o.series[0].data).toEqual([1, 2, 3]);
+});
+
+const longName = 'Science, research, engineering and technology professionals';
+
+test('ranking labels are never hidden or cut: every row labelled, long names wrap', () => {
+  const vals = Array.from({ length: 26 }, (_, i) => ({ key: [i === 0 ? longName : `Country ${i}`], value: 100 - i }));
+  const o = rankOption(r(vals), theme, { top: 26 });
+  expect(o.yAxis.axisLabel.interval).toBe(0);
+  expect(o.yAxis.axisLabel.overflow).toBe('break');
+  expect(o.yAxis.data).toContain(longName);
+});
+
+test('share chart labels wrap instead of truncating', () => {
+  const o = shareOption(r([{ key: [longName, 'A'], value: 1 }, { key: ['B', 'A'], value: 2 }]), theme, {});
+  expect(o.yAxis.axisLabel.interval).toBe(0);
+  expect(o.yAxis.axisLabel.overflow).toBe('break');
+});
+
+test('category charts grow tall enough for their rows and wrapped names', () => {
+  const short = Array.from({ length: 26 }, (_, i) => `C${i}`);
+  expect(categoryHeight(short)).toBeGreaterThanOrEqual(26 * 20);
+  expect(categoryHeight([longName, ...short])).toBeGreaterThan(categoryHeight(['X', ...short]));
+  expect(categoryHeight(['A', 'B'])).toBeLessThan(320);
 });

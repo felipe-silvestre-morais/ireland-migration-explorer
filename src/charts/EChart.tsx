@@ -53,9 +53,11 @@ interface Props {
   ariaLabel: string;
   map?: 'ireland-counties' | 'world';
   onClick?: (params: any) => void;
+  /** Grow past the CSS height when the content needs it (e.g. many wrapped labels). */
+  minHeight?: number;
 }
 
-export const EChart = forwardRef<EChartHandle, Props>(function EChart({ option, className = 'chart', ariaLabel, map, onClick }, ref) {
+export const EChart = forwardRef<EChartHandle, Props>(function EChart({ option, className = 'chart', ariaLabel, map, onClick, minHeight }, ref) {
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts>();
   const click = useRef(onClick);
@@ -80,5 +82,5 @@ export const EChart = forwardRef<EChartHandle, Props>(function EChart({ option, 
     if (chart.current && mapReady) chart.current.setOption(option, { notMerge: true });
   }, [option, mapReady]);
 
-  return <div ref={el} className={className} role="img" aria-label={ariaLabel} style={onClick ? { cursor: 'pointer' } : undefined} />;
+  return <div ref={el} className={className} role="img" aria-label={ariaLabel} style={{ cursor: onClick ? 'pointer' : undefined, minHeight }} />;
 });
