@@ -1,0 +1,4 @@
+{"version":"2.0","class":"dataset","label":"Mini","id":["sex","time"],"size":[2,2],
+ "dimension":{"sex":{"label":"Sex","category":{"index":{"M":0,"F":1},"label":{"M":"Males","F":"Females"}}},
+              "time":{"label":"Year","category":{"index":["2020","2021"],"label":{"2020":"2020","2021":"2021"}}}},
+ "value":{"0":10,"1":11,"3":13},"status":{"2":":"}}
