@@ -20,6 +20,11 @@ interface Common {
   tall?: boolean;
 }
 
+/** Rankings and maps show every category of their own dimension; the selected ones are highlighted instead. */
+function withOwnDim(opts: QueryOptions | undefined, dim: Dim): QueryOptions {
+  return { ...opts, skip: [...(opts?.skip ?? []), dim] };
+}
+
 function useCard(p: Common, groupBy: Dim[]) {
   const r = useQuery(p.data, p.id, groupBy, p.opts);
   const ds = p.data.ds[p.id];
@@ -42,20 +47,20 @@ function useCard(p: Common, groupBy: Dim[]) {
 }
 
 /** A line or stacked-area chart over time. `by` splits it into one line per value. */
-export function TrendCard(p: Common & { by?: Dim; stacked?: boolean; area?: boolean; events?: boolean; labelOf?: (k: string) => string; order?: string[] }) {
+export function TrendCard(p: Common & { by?: Dim; stacked?: boolean; area?: boolean; events?: boolean; labelOf?: (k: string) => string; order?: string[]; onlyDataYears?: boolean }) {
   const t = useChartTheme();
   const years = useFilters((s) => s.years);
   const { r, chart, card } = useCard(p, p.by ? ['year', p.by] : ['year']);
   const option = useMemo(() => r && r.status === 'ok'
-    ? timeSeriesOption(r, t, { years, stacked: p.stacked, area: p.area, events: p.events, labelOf: p.labelOf, order: p.order })
-    : null, [r, t, years, p.stacked, p.area, p.events, p.labelOf, p.order]);
+    ? timeSeriesOption(r, t, { years, stacked: p.stacked, area: p.area, events: p.events, labelOf: p.labelOf, order: p.order, onlyDataYears: p.onlyDataYears })
+    : null, [r, t, years, p.stacked, p.area, p.events, p.labelOf, p.order, p.onlyDataYears]);
   return card(option && <EChart ref={chart} option={option} className={p.tall ? 'chart chart--tall' : 'chart'} ariaLabel={`${p.title}: trend over time`} />);
 }
 
 /** Ranked horizontal bars. Clicking a bar adds it as a filter, when `onPick` is given. */
 export function RankCard(p: Common & { dim: Dim; top?: number; labelOf?: (k: string) => string; onPick?: (key: string) => void; selected?: string[] }) {
   const t = useChartTheme();
-  const { r, chart, card } = useCard(p, [p.dim]);
+  const { r, chart, card } = useCard({ ...p, opts: withOwnDim(p.opts, p.dim) }, [p.dim]);
   const option = useMemo(() => r && r.status === 'ok' ? rankOption(r, t, { top: p.top, labelOf: p.labelOf, selected: p.selected }) : null,
     [r, t, p.top, p.labelOf, p.selected]);
   return card(option && (
@@ -81,7 +86,7 @@ export function ShareCard(p: Common & { dim: Dim; part: Dim; labelOf?: (k: strin
 
 export function MapCard(p: Common & { map: 'world' | 'ireland-counties'; dim: Dim; labelOf: (k: string) => string; onPick?: (key: string) => void }) {
   const t = useChartTheme();
-  const { r, chart, card } = useCard(p, [p.dim]);
+  const { r, chart, card } = useCard({ ...p, opts: withOwnDim(p.opts, p.dim) }, [p.dim]);
   const option = useMemo(() => r && r.status === 'ok' ? mapOption(r, t, { map: p.map, nameProperty: p.map === 'world' ? 'iso2' : 'name', labelOf: p.labelOf, roam: p.map === 'world' }) : null,
     [r, t, p.map, p.labelOf]);
   const click = p.onPick ? (e: any) => {

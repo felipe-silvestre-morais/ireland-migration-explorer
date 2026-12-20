@@ -41,3 +41,19 @@ test('map data is keyed by the geometry property and labelled with names', () =>
   expect(o.series[0].nameProperty).toBe('iso2');
   expect(o.series[0].data[0]).toMatchObject({ name: 'BR', key: 'BR', label: 'Brazil', value: 3 });
 });
+
+test('maps use quantile colour bands so one large region does not flatten the rest', () => {
+  const vals = [1, 2, 3, 4, 5, 6, 7, 8, 9, 1000].map((v, i) => ({ key: [`C${i}`], value: v }));
+  const o = mapOption(r(vals), theme, { map: 'x', nameProperty: 'name', labelOf: (k) => k });
+  const pieces = o.visualMap.pieces;
+  expect(pieces.length).toBe(5);
+  expect(pieces[0].min).toBe(0);
+  expect(pieces[4].max).toBe(1000);
+  expect(pieces[3].max).toBeLessThan(1000);
+});
+
+test('census-style series can show only the years that have data', () => {
+  const o = timeSeriesOption(r([{ key: ['2011'], value: 1 }, { key: ['2016'], value: 2 }, { key: ['2022'], value: 3 }]), theme, { years: [2005, 2026], onlyDataYears: true });
+  expect(o.xAxis.data).toEqual(['2011', '2016', '2022']);
+  expect(o.series[0].data).toEqual([1, 2, 3]);
+});

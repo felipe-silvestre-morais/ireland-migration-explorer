@@ -101,7 +101,7 @@ export function CountryProfile() {
         {has('work_nat') && <TrendCard data={data} id="work_nat" opts={pin('work_nat')} area title="Employment permits issued" />}
         {has('ppsn_country') && <TrendCard data={data} id="ppsn_country" opts={pin('ppsn_country')} area title="New PPS numbers" />}
         {has('asylum') && <TrendCard data={data} id="asylum" opts={pin('asylum')} area title="First-time asylum applications" />}
-        {has('census_res') && <TrendCard data={data} id="census_res" opts={pin('census_res')} title="Living in Ireland, by Census"
+        {has('census_res') && <TrendCard data={data} id="census_res" onlyDataYears opts={pin('census_res')} title="Living in Ireland, by Census"
           counts={via('census_res', 'Usual residents at Census 2011, 2016 and 2022')} />}
         {has('census_occ') && <RankCard data={data} id="census_occ" dim="occ" top={12} opts={{ ...pin('census_occ'), skip: ['year'] }} tall
           title="What they do for work" counts={via('census_occ', 'People at work in April 2022, by occupation')} />}

@@ -87,3 +87,9 @@ test('no coverage note when the user has not changed the default years', () => {
   const r = query(citDs, { ...DEFAULT_FILTERS }, ['year'], ctx);
   expect(r.coverageNote).toBeUndefined();
 });
+
+test('skip lets a ranking show every nationality while one is selected', () => {
+  const r = query(citDs, f({ years: [2019, 2019], nats: ['BR'] }), ['nat'], ctx, { skip: ['nat'] });
+  expect(r.series.map((p) => p.key[0])).toEqual(['BR', 'PL']);
+  expect(r.natFallback).toBeUndefined();
+});

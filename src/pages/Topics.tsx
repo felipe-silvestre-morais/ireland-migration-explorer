@@ -140,7 +140,7 @@ export function LivingHere() {
         <RankCard data={data} id="census_res" dim="nat" top={22} tall labelOf={label} onPick={(k) => /^[A-Z]{2}$/.test(k) && toggleNat(k)} selected={nats}
           opts={{ ...snap, exclude: { nat: ['IE'] } }} title={`Largest non-Irish groups, Census ${year}`}
           counts="Usual residents by citizenship (the CSO groups smaller countries)" />
-        <TrendCard data={data} id="census_res" size="wide" by={by} labelOf={label}
+        <TrendCard data={data} id="census_res" size="wide" onlyDataYears by={by} labelOf={label}
           opts={nats.length ? undefined : { exclude: { nat: ['IE'] } }}
           title={nats.length ? 'Residents over three Censuses, selected citizenships' : 'Non-Irish residents over three Censuses'} />
         <RankCard data={data} id="census_res" dim="age" top={10} opts={{ ...snap, exclude: nats.length ? undefined : { nat: ['IE'] } }}

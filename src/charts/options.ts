@@ -55,6 +55,8 @@ export interface TimeSeriesOpts {
   events?: boolean;
   labelOf?: (k: string) => string;
   order?: string[];
+  /** Use only the years present in the data (for Census snapshots). */
+  onlyDataYears?: boolean;
 }
 
 /** Keys: [year] or [year, group]. */
@@ -62,8 +64,9 @@ export function timeSeriesOption(r: QueryResult, t: ChartTheme, o: TimeSeriesOpt
   const yearsInData = r.series.map((p) => Number(p.key[0]));
   const lo = Math.max(o.years[0], Math.min(...yearsInData));
   const hi = Math.min(o.years[1], Math.max(...yearsInData));
-  const xs: string[] = [];
-  for (let y = lo; y <= hi; y++) xs.push(String(y));
+  const xs: string[] = o.onlyDataYears
+    ? [...new Set(yearsInData)].sort((a, b) => a - b).map(String)
+    : Array.from({ length: hi - lo + 1 }, (_, i) => String(lo + i));
   const groups = new Map<string, Map<string, number | null>>();
   for (const p of r.series) {
     const g = p.key[1] ?? '';
@@ -170,10 +173,23 @@ export function shareOption(r: QueryResult, t: ChartTheme, o: { labelOf?: (k: st
   };
 }
 
+/** Five colour bands with roughly equal numbers of regions in each. */
+export function quantilePieces(values: number[], colors: string[]) {
+  const v = [...values].sort((a, b) => a - b);
+  if (!v.length) return [{ min: 0, max: 1, color: colors[0], label: 'No data' }];
+  const n = colors.length;
+  const cuts = [0];
+  for (let i = 1; i < n; i++) cuts.push(v[Math.min(v.length - 1, Math.floor((i * v.length) / n))]);
+  cuts.push(v[v.length - 1]);
+  return colors.map((color, i) => ({
+    min: cuts[i], max: cuts[i + 1], color,
+    label: `${compact.format(cuts[i])}–${compact.format(cuts[i + 1])}`,
+  }));
+}
+
 /** Keys: [region]. Data names match the map geometry's `nameProperty`. */
 export function mapOption(r: QueryResult, t: ChartTheme, o: { map: string; nameProperty: string; labelOf: (k: string) => string; roam?: boolean }): any {
   const data = r.series.filter((p) => p.value != null).map((p) => ({ name: p.key[0], value: p.value, key: p.key[0], label: o.labelOf(p.key[0]) }));
-  const max = Math.max(1, ...data.map((d) => d.value as number));
   return {
     tooltip: {
       ...base(t).tooltip, trigger: 'item',
@@ -181,9 +197,9 @@ export function mapOption(r: QueryResult, t: ChartTheme, o: { map: string; nameP
     },
     textStyle: base(t).textStyle,
     visualMap: {
-      min: 0, max, left: 8, bottom: 8, calculable: false, itemWidth: 10, itemHeight: 90,
-      inRange: { color: t.seq }, textStyle: { color: t.ink3, fontSize: 11 },
-      text: [compact.format(max), '0'],
+      type: 'piecewise', left: 8, bottom: 8, itemWidth: 12, itemHeight: 10, itemGap: 4,
+      pieces: quantilePieces(data.map((d) => d.value as number), t.seq),
+      textStyle: { color: t.ink3, fontSize: 11 },
     },
     series: [{
       type: 'map', map: o.map, roam: o.roam ?? false, data, nameProperty: o.nameProperty,
