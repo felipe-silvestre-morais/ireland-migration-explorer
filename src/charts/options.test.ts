@@ -1,4 +1,4 @@
-import { timeSeriesOption, rankOption, pyramidOption } from './options';
+import { timeSeriesOption, rankOption, pyramidOption, mapOption } from './options';
 import type { QueryResult } from '../data/types';
 
 const theme = { ink: '#000', ink2: '#333', ink3: '#666', line: '#ddd', surface: '#fff', series: ['#a', '#b', '#c'], seq: ['#0', '#1', '#2', '#3', '#4'], accent: '#a' };
@@ -34,4 +34,10 @@ test('pyramid puts men on the left as negative values', () => {
   const o = pyramidOption(r([{ key: ['25-29', 'M'], value: 4 }, { key: ['25-29', 'F'], value: 6 }, { key: ['0-4', 'F'], value: 1 }]), theme);
   expect(o.yAxis.data).toEqual(['0-4', '25-29']);
   expect(o.series.find((s: { name: string }) => s.name === 'Male').data).toEqual([-0, -4]);
+});
+
+test('map data is keyed by the geometry property and labelled with names', () => {
+  const o = mapOption(r([{ key: ['BR'], value: 3 }]), theme, { map: 'world', nameProperty: 'iso2', labelOf: () => 'Brazil' });
+  expect(o.series[0].nameProperty).toBe('iso2');
+  expect(o.series[0].data[0]).toMatchObject({ name: 'BR', key: 'BR', label: 'Brazil', value: 3 });
 });

@@ -25,6 +25,8 @@ export interface QueryOptions {
   fixed?: Partial<Record<Dim, string[]>>;
   /** User filters this chart deliberately does not apply (e.g. a year scrubber chart). */
   skip?: Dim[];
+  /** Values a chart leaves out, e.g. { nat: ['IE'] } for a ranking of other citizenships. */
+  exclude?: Partial<Record<Dim, string[]>>;
 }
 
 const PAGE_DIMS: Dim[] = ['reason', 'sector', 'county', 'edu', 'occ'];
@@ -142,6 +144,13 @@ export function query(ds: Dataset, f: Filters, groupBy: Dim[], ctx: QueryContext
     const i = idx[d]!;
     const set = new Set(vals);
     preds.push((r) => set.has(String(r[i])));
+  }
+
+  for (const [d, vals] of Object.entries(opts.exclude ?? {}) as [Dim, string[]][]) {
+    if (!has(d)) continue;
+    const i = idx[d]!;
+    const set = new Set(vals);
+    preds.push((r) => !set.has(String(r[i])));
   }
 
   // Aggregate.

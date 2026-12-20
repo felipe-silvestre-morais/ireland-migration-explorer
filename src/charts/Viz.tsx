@@ -79,13 +79,13 @@ export function ShareCard(p: Common & { dim: Dim; part: Dim; labelOf?: (k: strin
   return card(option && <EChart ref={chart} option={option} ariaLabel={`${p.title}: shares`} className={p.tall ? 'chart chart--tall' : 'chart'} />);
 }
 
-export function MapCard(p: Common & { map: 'world' | 'ireland-counties'; dim: Dim; nameOf: (k: string) => string; keyOfName?: (name: string) => string | undefined; onPick?: (key: string) => void }) {
+export function MapCard(p: Common & { map: 'world' | 'ireland-counties'; dim: Dim; labelOf: (k: string) => string; onPick?: (key: string) => void }) {
   const t = useChartTheme();
   const { r, chart, card } = useCard(p, [p.dim]);
-  const option = useMemo(() => r && r.status === 'ok' ? mapOption(r, t, { map: p.map, nameOf: p.nameOf, roam: p.map === 'world' }) : null,
-    [r, t, p.map, p.nameOf]);
+  const option = useMemo(() => r && r.status === 'ok' ? mapOption(r, t, { map: p.map, nameProperty: p.map === 'world' ? 'iso2' : 'name', labelOf: p.labelOf, roam: p.map === 'world' }) : null,
+    [r, t, p.map, p.labelOf]);
   const click = p.onPick ? (e: any) => {
-    const key = e.data?.key ?? p.keyOfName?.(e.name);
+    const key = e.data?.key ?? e.name;
     if (key) p.onPick!(key);
   } : undefined;
   return card(option && (

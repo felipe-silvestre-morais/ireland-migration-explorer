@@ -77,3 +77,8 @@ test('fixed filters let a chart pin a dimension', () => {
   const r = query(groupDs, f({}), ['nat'], ctx, { fixed: { sex: ['M'] } });
   expect(r.series).toEqual([{ key: ['EU accession'], value: 5 }, { key: ['UK'], value: 1 }]);
 });
+
+test('exclude drops values from a chart without touching user filters', () => {
+  const r = query(citDs, f({ years: [2019, 2019] }), ['nat'], ctx, { exclude: { nat: ['BR'] } });
+  expect(r.series).toEqual([{ key: ['PL'], value: 2 }]);
+});

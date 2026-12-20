@@ -170,20 +170,23 @@ export function shareOption(r: QueryResult, t: ChartTheme, o: { labelOf?: (k: st
   };
 }
 
-/** Keys: [region]. regionName maps a key to the name used in the map geometry. */
-export function mapOption(r: QueryResult, t: ChartTheme, o: { map: string; nameOf: (k: string) => string; label?: string; roam?: boolean }): any {
-  const data = r.series.filter((p) => p.value != null).map((p) => ({ name: o.nameOf(p.key[0]), value: p.value, key: p.key[0] }));
+/** Keys: [region]. Data names match the map geometry's `nameProperty`. */
+export function mapOption(r: QueryResult, t: ChartTheme, o: { map: string; nameProperty: string; labelOf: (k: string) => string; roam?: boolean }): any {
+  const data = r.series.filter((p) => p.value != null).map((p) => ({ name: p.key[0], value: p.value, key: p.key[0], label: o.labelOf(p.key[0]) }));
   const max = Math.max(1, ...data.map((d) => d.value as number));
   return {
-    tooltip: { ...base(t).tooltip, trigger: 'item', formatter: (p: any) => `${p.name}<br/><b>${p.value == null || Number.isNaN(p.value) ? 'No data' : fmtNum(p.value)}</b>` },
+    tooltip: {
+      ...base(t).tooltip, trigger: 'item',
+      formatter: (p: any) => `${p.data?.label ?? o.labelOf(p.name)}<br/><b>${p.value == null || Number.isNaN(p.value) ? 'No data' : fmtNum(p.value)}</b>`,
+    },
     textStyle: base(t).textStyle,
     visualMap: {
       min: 0, max, left: 8, bottom: 8, calculable: false, itemWidth: 10, itemHeight: 90,
-      inRange: { color: t.seq }, textStyle: { color: t.ink3, fontSize: 11 }, formatter: (v: number) => compact.format(v),
-      text: [compact.format(max), '0'], showLabel: false,
+      inRange: { color: t.seq }, textStyle: { color: t.ink3, fontSize: 11 },
+      text: [compact.format(max), '0'],
     },
     series: [{
-      type: 'map', map: o.map, roam: o.roam ?? false, data, nameProperty: 'name',
+      type: 'map', map: o.map, roam: o.roam ?? false, data, nameProperty: o.nameProperty,
       itemStyle: { areaColor: t.line, borderColor: t.surface, borderWidth: 0.6 },
       emphasis: { label: { show: false }, itemStyle: { areaColor: t.series[1] } },
       select: { disabled: true },
