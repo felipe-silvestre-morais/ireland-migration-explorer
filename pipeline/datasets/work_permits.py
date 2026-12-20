@@ -26,8 +26,23 @@ def _num(v):
         return None
 
 
+def read_total(path: Path) -> int | None:
+    """The year total the file states (first total row under the header), if any."""
+    return _parse(path)[1]
+
+
+def file_ok(path: Path, tolerance: float = 0.01) -> bool:
+    """Categories add up to the stated year total (some files have shifted rows)."""
+    rows, total = _parse(path)
+    return not total or abs(sum(v for _, v in rows) - total) <= tolerance * total
+
+
 def read_issued(path: Path) -> list[tuple[str, int]]:
     """Return (label, permits issued) for each category row, excluding totals."""
+    return _parse(path)[0]
+
+
+def _parse(path: Path) -> tuple[list[tuple[str, int]], int | None]:
     rows = _rows(path)
     header_i, value_col = None, None
     for i, r in enumerate(rows[:10]):
@@ -42,14 +57,18 @@ def read_issued(path: Path) -> list[tuple[str, int]]:
         raise ValueError(f"no Issued/Total column in {path.name}")
     body = rows[header_i + 1:]
     label_col = max(range(value_col), key=lambda c: sum(isinstance(r[c], str) and r[c].strip() != "" for r in body if c < len(r)))
-    out = []
+    out, total = [], None
     for r in body:
-        if label_col >= len(r) or not isinstance(r[label_col], str):
+        lab = r[label_col] if label_col < len(r) else None
+        if total is None and value_col < len(r) and _num(r[value_col]) and (
+                not isinstance(lab, str) or re.search(r"grand total|jan - dec", lab, re.I)):
+            total = _num(r[value_col])
+        if not isinstance(lab, str):
             continue
-        label = r[label_col].strip()
+        label = lab.strip()
         if SKIP.search(label):
             continue
         v = _num(r[value_col]) if value_col < len(r) else None
         if v is not None:
             out.append((label, v))
-    return out
+    return out, total

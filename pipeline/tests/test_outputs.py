@@ -78,3 +78,43 @@ def test_cso_migration_estimates_are_people_not_thousands():
     total_2025 = sum(r[-1] for r in rows if r[0] == 2025 and r[1] == "Immigrants")
     assert 50_000 < total_2025 < 300_000
     assert all(isinstance(r[-1], int) for r in rows)
+
+
+def _es_totals(name):
+    """Per year: the sum of Eurostat's per-country totals (in 2008 these fall short of the headline total)."""
+    from collections import defaultdict
+    from pipeline.build import es_iso
+    from pipeline.jsonstat import jsonstat_rows
+    raw = json.loads((Path(__file__).parents[1] / "raw" / f"{name}.json").read_text(encoding="utf-8"))
+    out = defaultdict(float)
+    for r in jsonstat_rows(raw):
+        if es_iso(r["citizen_code"]) and r["age_code"] == "TOTAL" and r["sex_code"] == "T" and r["value"]:
+            out[int(r["time"])] += r["value"]
+    return out
+
+
+@pytest.mark.parametrize("ds,raw", [("asylum", "es_migr_asyappctza"), ("citizenship", "es_migr_acq")])
+def test_every_year_matches_eurostat_total(ds, raw):
+    totals = _es_totals(raw)
+    rows = load(ds)["rows"]
+    for year, total in totals.items():
+        if not total or year < 2005:
+            continue
+        s = sum(r[-1] for r in rows if r[0] == year)
+        # cells are rounded to 5 by Eurostat, so detail can slightly exceed a country's total
+        assert abs(s - total) <= 0.025 * total + 5, (ds, year, s, total)
+
+
+def test_census_occ_keeps_irish_dual_citizens():
+    from pipeline.build import cso
+    raw = cso("F7048")
+    def get(lab):
+        return sum(r["value"] for r in raw if r["citizenship"] == lab and r["sex"] == "Both sexes"
+                   and r["intermediate occupational group"] == "All occupational groups")
+    expected = get("All citizenships") - get("Multiple/Dual citizenship") - get("Citizenship not stated")
+    s = sum(r[-1] for r in load("census_occ")["rows"])
+    assert abs(s - expected) <= 0.001 * expected, (s, expected)
+
+
+def test_ppsn_demo_has_no_fallback_for_irish():
+    assert load("ppsn_demo")["groupMap"]["IE"] is None

@@ -30,7 +30,7 @@ export function Arrivals() {
         <TrendCard data={data} id="flows_age" title="Arrivals by age group" by="age" opts={imm} />
         <TrendCard data={data} id="flows_edu" title="Arrivals by education level" by="edu" opts={imm}
           counts="People aged 15+ moving to Ireland, by highest education level" />
-        <TrendCard data={data} id="flows_cit" title="Net migration of non-Irish citizens" by="flow"
+        <TrendCard data={data} id="flows_cit" title="Non-Irish citizens arriving and leaving" by="flow"
           opts={{ exclude: { nat: ['IE'] } }} counts="People arriving and leaving, excluding Irish citizens" />
         <h2 className="section-title">New PPS numbers by country</h2>
         <MapCard data={data} id="ppsn_country" map="world" dim="nat" labelOf={label} onPick={toggleNat} size="8" tall

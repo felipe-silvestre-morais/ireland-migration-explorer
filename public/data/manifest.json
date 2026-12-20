@@ -19,7 +19,10 @@
    "sex",
    "age"
   ],
-  "natLevel": "country"
+  "natLevel": "country",
+  "notes": [
+   "Eurostat rounds figures to the nearest 5. Where age and sex detail doesn't add up to the published total, the difference is shown as unknown age and sex."
+  ]
  },
  {
   "id": "census_occ",
@@ -52,7 +55,8 @@
    "*": "Other countries"
   },
   "notes": [
-   "Census 2022 only. People with Irish and another citizenship are counted as Irish."
+   "Census 2022 only. People with Irish and another citizenship are counted as Irish.",
+   "People with two or more non-Irish citizenships, and those who didn't state one, are left out."
   ]
  },
  {
@@ -113,6 +117,7 @@
   "natLevel": "country",
   "notes": [
    "Eurostat has no age breakdown for Ireland in 2005–2007 and 2009–2012, and no sex breakdown in 2005–2007; those figures are left out when you filter by age or sex.",
+   "Where age and sex detail doesn't add up to the published total (Eurostat rounds small figures), the difference is shown as unknown.",
    "The large rise in 2011–2012 reflects a faster processing system and citizenship ceremonies introduced in 2011."
   ]
  },
@@ -286,6 +291,7 @@
   ],
   "natLevel": "group",
   "groupMap": {
+   "IE": null,
    "GB": "UK",
    "US": "US",
    "EU14": "EU14",
@@ -362,7 +368,8 @@
   "natLevel": "none",
   "notes": [
    "No breakdown files are published for 2013.",
-   "Sector categories changed in 2020 (to the NACE classification), so sectors before and after 2020 aren't directly comparable."
+   "Sector categories changed in 2020 (to the NACE classification), so sectors before and after 2020 aren't directly comparable.",
+   "Left out because the published sector table doesn't add up to its own total: 2017."
   ]
  }
 ]

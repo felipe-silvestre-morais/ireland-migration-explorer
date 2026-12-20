@@ -17,14 +17,8 @@ export function PageState({ error }: { error?: string }) {
 }
 
 /** Labels for the CSO's broad citizenship groups. */
-export const GROUP_LABEL: Record<string, string> = {
-  IE: 'Irish citizens',
-  UK: 'UK',
-  EU14: 'Older EU states (EU14)',
-  'EU accession': 'EU states that joined from 2004',
-  US: 'United States',
-  'Rest of world': 'Rest of the world',
-};
+import { GROUP_LABEL } from '../data/groups';
+export { GROUP_LABEL };
 export const groupLabel = (k: string) => GROUP_LABEL[k] ?? k;
 export const GROUP_ORDER = ['IE', 'UK', 'EU14', 'EU accession', 'Rest of world'];
 
@@ -34,7 +28,7 @@ export function natLabeller(data: PageData) {
 }
 
 /** Sum of a dataset's last year, optionally restricted by a predicate on rows. */
-export function latest(ds: Dataset, keep: (r: (string | number | null)[]) => boolean = () => true): { year: number; value: number; prev: number; spark: number[] } {
+export function latest(ds: Dataset, keep: (r: (string | number | null)[]) => boolean = () => true): { year: number; value: number; prev: number; spark: number[]; by: Map<number, number> } {
   const by = new Map<number, number>();
   for (const r of ds.rows) {
     if (!keep(r)) continue;
@@ -43,5 +37,10 @@ export function latest(ds: Dataset, keep: (r: (string | number | null)[]) => boo
   }
   const years = [...by.keys()].sort((a, b) => a - b);
   const year = years[years.length - 1];
-  return { year, value: by.get(year) ?? 0, prev: by.get(years[years.length - 2]) ?? 0, spark: years.map((y) => by.get(y)!) };
+  return { year, value: by.get(year) ?? 0, prev: by.get(years[years.length - 2]) ?? 0, spark: years.map((y) => by.get(y)!), by };
+}
+
+/** Immigrants minus emigrants for each year both are published. */
+export function netByYear(imm: Map<number, number>, emi: Map<number, number>): [number, number][] {
+  return [...imm.keys()].filter((y) => emi.has(y)).sort((a, b) => a - b).map((y) => [y, imm.get(y)! - emi.get(y)!]);
 }

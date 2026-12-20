@@ -93,3 +93,21 @@ test('skip lets a ranking show every nationality while one is selected', () => {
   expect(r.series.map((p) => p.key[0])).toEqual(['BR', 'PL']);
   expect(r.natFallback).toBeUndefined();
 });
+
+test('a country the source maps to itself shows no "not listed separately" note', () => {
+  const r = query(groupDs, f({ nats: ['GB'] }), ['year'], ctx);
+  expect(r.series).toEqual([{ key: ['2010'], value: 1 }]);
+  expect(r.natFallback).toBeUndefined();
+});
+
+test('a country the source explicitly does not cover gets an empty result, not a group', () => {
+  const ds: Dataset = { ...groupDs, groupMap: { ...groupDs.groupMap!, IE: null } };
+  const r = query(ds, f({ nats: ['IE'] }), ['year'], ctx);
+  expect(r.series).toEqual([]);
+  expect(r.natFallback).toBeUndefined();
+});
+
+test('fallback notes use readable group names', () => {
+  const r = query(groupDs, f({ nats: ['PL'] }), ['year'], { ...ctx, groupLabel: (g: string) => (g === 'EU accession' ? 'EU states that joined from 2004' : g) });
+  expect(r.natFallback?.[0]).toContain('EU states that joined from 2004');
+});

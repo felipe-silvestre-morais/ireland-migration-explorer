@@ -16,6 +16,7 @@ export const DEFAULT_FILTERS: Filters = {
 };
 
 export interface QueryContext {
+  groupLabel?: (group: string) => string;
   groupOf: (iso: string) => string | undefined;
   nameOf: (iso: string) => string;
 }
@@ -86,10 +87,15 @@ export function query(ds: Dataset, f: Filters, groupBy: Dim[], ctx: QueryContext
           continue;
         }
         const gm = ds.groupMap ?? {};
-        const g = gm[iso] ?? gm[ctx.groupOf(iso) ?? ''] ?? gm['*'];
+        if (iso in gm) {
+          // Listed under its own code (e.g. GB as "UK"), or explicitly not covered (null).
+          if (gm[iso]) keys.add(gm[iso]!);
+          continue;
+        }
+        const g = gm[ctx.groupOf(iso) ?? ''] ?? gm['*'];
         if (g) {
           keys.add(g);
-          fallback.push(`${ctx.nameOf(iso)} isn't listed separately in this source; showing "${g}", which includes it.`);
+          fallback.push(`${ctx.nameOf(iso)} isn't listed separately in this source; showing "${ctx.groupLabel?.(g) ?? g}", which includes it.`);
         }
       }
       if (fallback.length) result.natFallback = fallback;

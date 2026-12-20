@@ -12,7 +12,9 @@ from pathlib import Path
 import pycountry
 
 from .crosswalk import display_name, group_of, to_iso
-from .datasets.work_permits import read_issued
+from .datasets.work_permits import file_ok, read_issued
+
+sector_years_ok = file_ok
 from .jsonstat import jsonstat_rows
 from .sources import RAW, fetch_cso, fetch_eurostat
 
@@ -210,7 +212,7 @@ def build_ppsn():
             rows.append([int(find(r, "year")), g, s, a, r["value"]])
     out.append(write("ppsn_demo", "New PPS numbers by age and sex", "PPS numbers issued to non-Irish nationals",
                      cso_source("FNA06", "PPSN Allocations to Foreign Nationals by Age, Sex"), ["year", "nat", "sex", "age"], rows, "group",
-                     {"GB": "UK", "US": "US", "EU14": "EU14", "EU accession": "EU accession", "*": "Rest of world"}))
+                     {"IE": None, "GB": "UK", "US": "US", "EU14": "EU14", "EU accession": "EU accession", "*": "Rest of world"}))
     return out
 
 
@@ -268,7 +270,7 @@ def build_census():
     rows = []
     for r in cso("F7048"):
         lab = find(r, "citizenship")
-        nat = to_iso(lab) or residual(lab, CENSUS_OCC_RESIDUALS)
+        nat = "IE" if lab.startswith("Ireland - ") else to_iso(lab) or residual(lab, CENSUS_OCC_RESIDUALS)
         s, occ = sex_code(find(r, "sex")), find(r, "occupation")
         if nat and s and not occ.startswith("All"):
             rows.append([int(find(r, "year")), nat, s, occ, r["value"]])
@@ -276,7 +278,8 @@ def build_census():
                      cso_source("F7048", "Population at Work by Citizenship, Occupation, Sex"), ["year", "nat", "sex", "occ"], rows, "mixed",
                      {"Other Europe": "Rest of Europe", "EU14": "Rest of Europe", "EU accession": "Rest of Europe",
                       "Africa": "Other Africa", "Asia": "Other Asia", "Americas": "Other America", "*": "Other countries"},
-                     ["Census 2022 only. People with Irish and another citizenship are counted as Irish."]))
+                     ["Census 2022 only. People with Irish and another citizenship are counted as Irish.",
+                      "People with two or more non-Irish citizenships, and those who didn't state one, are left out."]))
     return out
 
 
@@ -292,6 +295,21 @@ def es_iso(code: str) -> str | None:
 
 REASONS = {"FAM": "Family", "EDUC": "Education", "EMP": "Employment", "OTH": "Other",
            "REF": "Refugee status", "SUB_PRO": "Subsidiary protection"}
+
+
+def reconcile(rows: list, raw: list[dict]) -> None:
+    """Eurostat rounds each cell, so age x sex cells can fall short of the published total.
+    Add the difference per (year, nationality) so yearly and per-country totals match Eurostat."""
+    have = defaultdict(float)
+    for r in rows:
+        have[(r[0], r[1])] += r[-1] or 0
+    for r in raw:
+        iso = es_iso(r["citizen_code"])
+        if iso and r["sex_code"] == "T" and r["age_code"] == "TOTAL" and r["value"]:
+            key = (int(r["time"]), iso)
+            rest = r["value"] - have.get(key, 0)
+            if rest > 0:
+                rows.append([*key, "U", "Unknown", rest])
 
 
 def build_eurostat():
@@ -314,14 +332,11 @@ def build_eurostat():
     out.append(write("permits_valid", "All valid residence permits", "Residence permits valid on 31 December (non-EU citizens)",
                      es_source("migr_resvalid", "All valid permits by reason and citizenship"), ["year", "nat", "reason"], rows, "country", notes=[ES_U_NOTE]))
 
-    rows, totals, banded, both = [], {}, defaultdict(float), {}
-    for r in es_rows("migr_acq", {"sinceTimePeriod": "2005", "agedef": "COMPLET"}):
+    rows, totals, banded = [], {}, defaultdict(float)
+    acq = es_rows("migr_acq", {"sinceTimePeriod": "2005", "agedef": "COMPLET"})
+    for r in acq:
         iso = es_iso(r["citizen_code"])
-        if not iso:
-            continue
-        if r["sex_code"] == "T":
-            if r["age_code"] == "TOTAL" and r["value"]:
-                both[(int(r["time"]), iso)] = r["value"]
+        if not iso or r["sex_code"] == "T":
             continue
         s, a = sex_code(r["sex"]), age_band(r["age"])
         key = (int(r["time"]), iso, s)
@@ -336,23 +351,25 @@ def build_eurostat():
         rest = (total or 0) - banded.get(key, 0)
         if rest > 0:
             rows.append([*key, NO_AGE if not banded.get(key) else "Unknown", rest])
-    # 2005-2007: totals only, without a sex split.
-    for (year, iso), total in both.items():
-        if not totals.get((year, iso, "M")) and not totals.get((year, iso, "F")):
-            rows.append([year, iso, "U", NO_AGE, total])
+    # Anything still missing (e.g. 2005-2007 have no sex split) is kept as sex/age unknown.
+    reconcile(rows, acq)
     out.append(write("citizenship", "Citizenships granted", "People granted Irish citizenship (naturalisation and other routes), by former citizenship",
                      es_source("migr_acq", "Acquisition of citizenship by age, sex and former citizenship"), ["year", "nat", "sex", "age"], rows, "country",
                      notes=["Eurostat has no age breakdown for Ireland in 2005–2007 and 2009–2012, and no sex breakdown in 2005–2007; those figures are left out when you filter by age or sex.",
+                            "Where age and sex detail doesn't add up to the published total (Eurostat rounds small figures), the difference is shown as unknown.",
                             "The large rise in 2011–2012 reflects a faster processing system and citizenship ceremonies introduced in 2011."]))
 
     rows = []
-    for r in es_rows("migr_asyappctza", {"sinceTimePeriod": "2008", "applicant": "FRST"}):
+    asy = es_rows("migr_asyappctza", {"sinceTimePeriod": "2008", "applicant": "FRST"})
+    for r in asy:
         iso = es_iso(r["citizen_code"])
         s, a = sex_code(r["sex"]), age_band(r["age"])
         if iso and s and a and r["age_code"] != "Y_LT18":
             rows.append([int(r["time"]), iso, s, a, r["value"]])
+    reconcile(rows, asy)
     out.append(write("asylum", "First-time asylum applicants", "People applying for international protection for the first time",
-                     es_source("migr_asyappctza", "Asylum applicants by citizenship, age and sex"), ["year", "nat", "sex", "age"], rows, "country"))
+                     es_source("migr_asyappctza", "Asylum applicants by citizenship, age and sex"), ["year", "nat", "sex", "age"], rows, "country",
+                     notes=["Eurostat rounds figures to the nearest 5. Where age and sex detail doesn't add up to the published total, the difference is shown as unknown age and sex."]))
     return out
 
 
@@ -382,11 +399,15 @@ def sector_name(label: str, year: int) -> str:
 def build_work():
     files = sorted((RAW / "dete").iterdir())
     by_kind = defaultdict(list)
+    skipped_sector: list[int] = []
     for f in files:
         year = int(re.search(r"(20\d\d)", f.name).group(1))
         if year >= 2026:
             continue  # partial year
         kind = "nat" if "national" in f.name else "sector" if "sector" in f.name else "county"
+        if kind == "sector" and not file_ok(f):
+            skipped_sector.append(year)
+            continue
         for label, v in read_issued(f):
             if kind == "nat":
                 iso = to_iso(label)
@@ -406,7 +427,8 @@ def build_work():
         write("work_nat", "Employment permits by nationality", "Employment permits issued (new and renewals)", src, ["year", "nat"],
               by_kind["nat"], "country", notes=[gap, "EU/EEA citizens don't need an employment permit."]),
         write("work_sector", "Employment permits by sector", "Employment permits issued (new and renewals)", src, ["year", "sector"],
-              by_kind["sector"], "none", notes=[gap, "Sector categories changed in 2020 (to the NACE classification), so sectors before and after 2020 aren't directly comparable."]),
+              by_kind["sector"], "none", notes=[gap, "Sector categories changed in 2020 (to the NACE classification), so sectors before and after 2020 aren't directly comparable."]
+              + ([f"Left out because the published sector table doesn't add up to its own total: {', '.join(map(str, sorted(set(skipped_sector))))}."] if skipped_sector else [])),
         write("work_county", "Employment permits by county", "Employment permits issued, by employer's county", src, ["year", "county"],
               by_kind["county"], "none", notes=[gap, "Permits for employers outside the State or with no county are left out."]),
     ]

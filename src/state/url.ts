@@ -19,7 +19,19 @@ function range(v: string | null, lo: number, hi: number): [number, number] | nul
   if (!m) return null;
   let a = Number(m[1]), b = Number(m[2]);
   if (a > b) [a, b] = [b, a];
+  if (b < lo || a > hi) return null; // entirely outside: drop
   return [Math.max(lo, a), Math.min(hi, b)];
+}
+
+/** Page filters whose values aren't options on this page, with those values removed; null if all are fine. */
+export function pruneToOptions(f: Filters, pageFilters: { dim: (typeof LIST_KEYS)[number]; options: string[]; label?: string }[]): Partial<Filters> | null {
+  const out: Partial<Filters> = {};
+  for (const pf of pageFilters) {
+    const ok = new Set(pf.options);
+    const kept = f[pf.dim].filter((v) => ok.has(v));
+    if (kept.length !== f[pf.dim].length) out[pf.dim] = kept;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 /** Parse a shared link. Anything invalid is dropped; valid parts are kept. */

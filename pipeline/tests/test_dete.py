@@ -38,3 +38,16 @@ def test_2019_year_total_row_not_counted_as_category():
     rows = read_issued(D / "permits-by-sector-2019.xlsx")
     assert "Jan - Dec" not in dict(rows)
     assert abs(sum(v for _, v in rows) - 16383) <= 16  # monthly sums differ slightly from the stated year total
+
+
+def test_every_sector_file_sums_to_its_stated_total_or_is_flagged():
+    from pipeline.datasets.work_permits import read_total
+    bad = []
+    for f in sorted(D.glob("*sector*")):
+        s = sum(v for _, v in read_issued(f))
+        t = read_total(f)
+        if t and abs(s - t) > 0.01 * t:
+            bad.append(f.name)
+    from pipeline.build import sector_years_ok
+    assert all(not sector_years_ok(D / b) for b in bad)
+    assert sector_years_ok(D / "permits-by-sector-2024.xlsx")

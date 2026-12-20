@@ -16,7 +16,7 @@ export interface DatasetMeta {
   coverage: [number, number];
   dims: Dim[];
   natLevel: 'country' | 'group' | 'mixed' | 'none';
-  groupMap?: Record<string, string>;
+  groupMap?: Record<string, string | null>;
   notes?: string[];
 }
 

@@ -5,6 +5,7 @@ import { query, type QueryContext, type QueryOptions } from '../data/query';
 import type { Country, Dataset, DatasetMeta, Dim, QueryResult } from '../data/types';
 import { useShallow } from 'zustand/react/shallow';
 import { pickFilters, useFilters } from './filters';
+import { pruneToOptions } from './url';
 
 export interface PageFilter {
   dim: 'reason' | 'sector' | 'county' | 'edu' | 'occ';
@@ -50,7 +51,10 @@ export function usePageData(ids: string[], pageFilters: (ds: Record<string, Data
       .then(([countries, ...list]) => {
         if (!live) return;
         const ds = Object.fromEntries((list as Dataset[]).map((d) => [d.id, d]));
-        setPage((list as Dataset[]).map(({ rows: _r, ...meta }) => meta), pageFilters(ds));
+        const pf = pageFilters(ds);
+        setPage((list as Dataset[]).map(({ rows: _r, ...meta }) => meta), pf);
+        const fix = pruneToOptions(useFilters.getState(), pf);
+        if (fix) useFilters.getState().set(fix);
         setState({ data: { ds, ctx: makeContext(countries as Country[]), countries: countries as Country[] } });
       })
       .catch((e: Error) => live && setState({ error: e.message }));

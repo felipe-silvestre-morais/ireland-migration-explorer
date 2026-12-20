@@ -1,3 +1,4 @@
+import { GROUP_LABEL } from './groups';
 import type { Country, Dataset, DatasetMeta } from './types';
 import type { QueryContext } from './query';
 
@@ -28,5 +29,6 @@ export function makeContext(countries: Country[]): QueryContext {
   return {
     groupOf: (iso) => by.get(iso)?.group,
     nameOf: (iso) => by.get(iso)?.name ?? iso,
+    groupLabel: (g) => GROUP_LABEL[g] ?? g,
   };
 }
