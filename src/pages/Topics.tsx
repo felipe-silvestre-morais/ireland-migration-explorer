@@ -4,6 +4,8 @@ import { useFilters } from '../state/filters';
 import { distinct, usePageData } from '../state/page';
 import { GROUP_ORDER, PageHead, PageState, groupLabel, natLabeller } from './common';
 
+const DECISION_ORDER = ['Refugee status', 'Subsidiary protection', 'Humanitarian status', 'Refused'];
+
 function useNatPick() {
   const nats = useFilters((s) => s.nats);
   const toggleNat = useFilters((s) => s.toggleNat);
@@ -154,7 +156,7 @@ export function LivingHere() {
 }
 
 export function Citizenship() {
-  const { data, error } = usePageData(['citizenship']);
+  const { data, error } = usePageData(['citizenship', 'eu_natrate']);
   const { nats, toggleNat, by } = useNatPick();
   const sex = useFilters((s) => s.sex);
   const label = useMemo(() => (data ? natLabeller(data) : (k: string) => k), [data]);
@@ -174,20 +176,24 @@ export function Citizenship() {
           counts="Citizenships granted, total over the selected years (2008 and 2013 onwards have age detail)" />
         <MapCard data={data} id="citizenship" map="world" dim="nat" labelOf={label} onPick={toggleNat} size="wide" tall
           title="Where new citizens come from" counts="Citizenships granted, total over the selected years. Click a country to filter." />
+        <TrendCard data={data} id="eu_natrate" size="wide" by="geo" labelOf={label} order={['IE', 'EU27']} events
+          opts={{ fixed: { geo: ['IE', 'EU27'] } }} title="Naturalisation rate: Ireland and the EU average"
+          counts="Citizenships granted per 1,000 non-citizen residents. More countries on the Ireland in Europe page." />
       </div>
     </>
   );
 }
 
 export function Asylum() {
-  const { data, error } = usePageData(['asylum']);
+  const { data, error } = usePageData(['asylum', 'asylum_decisions', 'temp_protection']);
   const { nats, toggleNat, by } = useNatPick();
   const label = useMemo(() => (data ? natLabeller(data) : (k: string) => k), [data]);
   if (!data) return <PageState error={error} />;
   return (
     <>
       <PageHead title="Asylum">
-        People applying for international protection in Ireland for the first time.
+        People applying for international protection in Ireland for the first time, the decisions made on their applications,
+        and people living here under temporary protection after fleeing the war in Ukraine.
       </PageHead>
       <div className="grid">
         <TrendCard data={data} id="asylum" size="wide" by={by} labelOf={label} area={!by} events
@@ -197,6 +203,19 @@ export function Asylum() {
         <PyramidCard data={data} id="asylum" tall title="Age and sex of applicants" />
         <MapCard data={data} id="asylum" map="world" dim="nat" labelOf={label} onPick={toggleNat} size="wide" tall
           title="Where applicants come from" counts="Applicants, total over the selected years. Click a country to filter." />
+        <h2 className="section-title">Decisions on applications</h2>
+        <TrendCard data={data} id="asylum_decisions" size="wide" by="decision" stacked order={DECISION_ORDER}
+          title="Decisions each year, by outcome" counts="First-instance decisions on asylum applications" />
+        <ShareCard data={data} id="asylum_decisions" dim="nat" part="decision" top={15} labelOf={label} parts={DECISION_ORDER} size="wide"
+          opts={{ exclude: { nat: ['XU'] } }}
+          title="Outcomes by nationality" counts="Share of first-instance decisions, total over the selected years, 15 nationalities with most decisions" />
+        <h2 className="section-title">Temporary protection</h2>
+        <TrendCard data={data} id="temp_protection" by={by} labelOf={label} area={!by}
+          title={nats.length ? 'People under temporary protection, selected nationalities' : 'People under temporary protection'}
+          counts="At the end of each year (latest month for the current year)" />
+        <RankCard data={data} id="temp_protection" dim="nat" top={12} labelOf={label} onPick={toggleNat} selected={nats}
+          opts={{ skip: ['year'], fixed: { year: [String(Math.max(...data.ds.temp_protection.rows.map((r) => r[0] as number)))] } }}
+          title="Under temporary protection, by nationality" counts="Latest figures" />
       </div>
     </>
   );

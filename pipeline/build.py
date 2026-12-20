@@ -285,8 +285,8 @@ def build_census():
 
 # ---------- Eurostat ----------
 
-def es_rows(code, params):
-    return jsonstat_rows(fetch_eurostat(code, params))
+def es_rows(code, params, tag=""):
+    return jsonstat_rows(fetch_eurostat(code, params, tag))
 
 
 def es_iso(code: str) -> str | None:
@@ -436,7 +436,91 @@ def build_work():
 
 # ---------- main ----------
 
-BUILDERS = {"flows": build_flows, "ppsn": build_ppsn, "census": build_census, "eurostat": build_eurostat, "work": build_work}
+# ---------- Europe comparison and extra Ireland data ----------
+
+def es_geo(code: str) -> str | None:
+    """Eurostat reporting country -> ISO2 ('EU27' for the EU average); other aggregates dropped."""
+    if code == "EU27_2020":
+        return "EU27"
+    return to_iso(code) if len(code) == 2 else None
+
+
+EU_NOTE = "Eurostat figures as reported by each country. The UK stopped reporting after leaving the EU."
+
+
+def build_europe():
+    acq, pop, tot = {}, {}, {}
+    for r in es_rows("migr_acq", {"geo": None, "citizen": "TOTAL", "agedef": "COMPLET", "age": "TOTAL", "sex": "T"}, "_eu"):
+        g = es_geo(r["geo_code"])
+        if g and r["value"]:
+            acq[(int(r["time"]), g)] = r["value"]
+    for r in es_rows("migr_pop1ctz", {"geo": None, "citizen": ["FOR_STLS", "TOTAL"], "age": "TOTAL", "sex": "T"}, "_eu"):
+        g = es_geo(r["geo_code"])
+        if g and r["value"]:
+            (pop if r["citizen_code"] == "FOR_STLS" else tot)[(int(r["time"]), g)] = r["value"]
+    rate = [[y, g, 1000 * v / pop[(y, g)]] for (y, g), v in acq.items() if pop.get((y, g))]
+    share = [[y, g, 1000 * v / tot[(y, g)]] for (y, g), v in pop.items() if tot.get((y, g))]
+    src_acq = es_source("migr_acq", "Acquisition of citizenship by age, sex and former citizenship")
+    src_pop = es_source("migr_pop1ctz", "Population on 1 January by citizenship")
+    both = {**src_acq, "name": src_acq["name"] + "; " + src_pop["name"]}
+    return [
+        write("eu_natrate", "Naturalisation rate across Europe", "Citizenships granted per 1,000 non-citizen residents",
+              both, ["year", "geo"], rate, "none",
+              notes=["Citizenships granted during the year divided by the number of residents who were not citizens on 1 January of that year.",
+                     "A common measure of how often settled residents become citizens; it doesn't show how long people waited.",
+                     "Eurostat's EU average (27 countries) starts in 2014.", EU_NOTE]),
+        write("eu_acq", "Citizenships granted across Europe", "Citizenships granted each year", src_acq, ["year", "geo"],
+              [[y, g, v] for (y, g), v in acq.items()], "none", notes=[EU_NOTE]),
+        write("eu_noncit", "Non-citizen residents across Europe", "Residents who are not citizens, per 1,000 residents (1 January)",
+              src_pop, ["year", "geo"], share, "none", notes=[EU_NOTE]),
+    ]
+
+
+DECISIONS = {"POS_RFG": "Refugee status", "POS_SPROT": "Subsidiary protection", "POS_HUM": "Humanitarian status", "NEG": "Refused"}
+
+
+def build_protection():
+    rows, totals, have = [], {}, defaultdict(float)
+    for r in es_rows("migr_asydcfsta", {"sinceTimePeriod": "2008", "sex": "T", "age": "TOTAL", "decision": list(DECISIONS)}):
+        if not r["value"]:
+            continue
+        key = (int(r["time"]), DECISIONS[r["decision_code"]])
+        if r["citizen_code"] == "TOTAL":
+            totals[key] = r["value"]
+        elif iso := es_iso(r["citizen_code"]):
+            rows.append([key[0], iso, key[1], r["value"]])
+            have[key] += r["value"]
+    # Eurostat rounds each nationality's figure; keep the difference so yearly totals match.
+    for (y, dec), t in totals.items():
+        if t - have[(y, dec)] > 0:
+            rows.append([y, "XU", dec, t - have[(y, dec)]])
+    out = [write("asylum_decisions", "Asylum decisions", "First-instance decisions on asylum applications",
+                 es_source("migr_asydcfsta", "First instance decisions on applications by citizenship, age and sex"),
+                 ["year", "nat", "decision"], rows, "country",
+                 notes=["First-instance decisions only: appeals and later decisions aren't included.",
+                        "Eurostat rounds figures to the nearest 5; the difference between nationalities and the published total is shown as unknown nationality.",
+                        "People granted refugee status can apply for citizenship after three years' residence, rather than five."])]
+    last = {}
+    for r in es_rows("migr_asytpsm", {"sex": "T", "age": "TOTAL"}):
+        iso = es_iso(r["citizen_code"])
+        if iso and r["value"] is not None:
+            y, m = map(int, r["time"].split("-"))
+            if (y, iso) not in last or m > last[(y, iso)][0]:
+                last[(y, iso)] = (m, r["value"])
+    latest = max(last.values(), key=lambda v: v[0])
+    cur_year = max(y for y, _ in last)
+    cur_month = max(m for (y, _), (m, _v) in last.items() if y == cur_year)
+    month = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][cur_month - 1]
+    out.append(write("temp_protection", "Temporary protection", "People under temporary protection at the end of the year",
+                     es_source("migr_asytpsm", "Beneficiaries of temporary protection at the end of the month by citizenship"),
+                     ["year", "nat"], [[y, iso, v] for (y, iso), (_m, v) in last.items()], "country",
+                     notes=[f"End-of-year figures; for {cur_year}, the latest month available ({month}).",
+                            "Temporary protection began in March 2022 for people fleeing the war in Ukraine.",
+                            "Under the proposed citizenship bill, time spent under temporary protection would not count towards naturalisation."]))
+    return out
+
+
+BUILDERS = {"flows": build_flows, "ppsn": build_ppsn, "census": build_census, "eurostat": build_eurostat, "work": build_work, "europe": build_europe, "protection": build_protection}
 
 
 def write_countries():
@@ -447,6 +531,9 @@ def write_countries():
         d = json.loads(p.read_text(encoding="utf-8"))
         if "nat" in d["dims"] and d["natLevel"] in ("country", "mixed"):
             k = d["dims"].index("nat")
+            isos |= {r[k] for r in d["rows"] if len(r[k]) == 2 and r[k].isupper()}
+        if "geo" in d["dims"]:
+            k = d["dims"].index("geo")
             isos |= {r[k] for r in d["rows"] if len(r[k]) == 2 and r[k].isupper()}
     countries = []
     for iso in sorted(isos):

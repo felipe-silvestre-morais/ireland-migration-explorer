@@ -1,4 +1,4 @@
-export type Dim = 'year' | 'nat' | 'sex' | 'age' | 'reason' | 'sector' | 'county' | 'edu' | 'occ' | 'flow';
+export type Dim = 'year' | 'nat' | 'sex' | 'age' | 'reason' | 'sector' | 'county' | 'edu' | 'occ' | 'flow' | 'geo' | 'decision';
 export type Cell = string | number | null;
 
 export interface Source {

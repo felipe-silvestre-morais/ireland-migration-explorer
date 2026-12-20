@@ -33,7 +33,7 @@ export interface QueryOptions {
 const PAGE_DIMS: Dim[] = ['reason', 'sector', 'county', 'edu', 'occ'];
 const DIM_LABEL: Record<Dim, string> = {
   year: 'Year', nat: 'Nationality', sex: 'Sex', age: 'Age', reason: 'Reason', sector: 'Sector',
-  county: 'County', edu: 'Education', occ: 'Occupation', flow: 'Direction',
+  county: 'County', edu: 'Education', occ: 'Occupation', flow: 'Direction', geo: 'Country', decision: 'Decision',
 };
 export const dimLabel = (d: Dim) => DIM_LABEL[d];
 

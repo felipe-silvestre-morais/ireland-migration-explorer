@@ -28,6 +28,7 @@ const PAGES: [string, RegExp][] = [
   ['/countries', /Countries/],
   ['/countries/BR', /Brazil/],
   ['/about', /About the data/],
+  ['/europe', /Ireland in Europe/],
   ['/how-it-was-made', /Made with Claude/],
 ];
 
@@ -59,4 +60,18 @@ test('the overview points to why the site was made', async () => {
   render(<MemoryRouter initialEntries={['/']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
   await screen.findByRole('heading', { level: 1, name: /people moved to Ireland/ });
   expect(screen.getByRole('link', { name: /why this site exists/i })).toHaveAttribute('href', '/how-it-was-made');
+});
+
+test('the Europe page states where Ireland ranks, from the data', async () => {
+  render(<MemoryRouter initialEntries={['/europe']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findByRole('heading', { level: 1, name: /Ireland in Europe/ });
+  await screen.findByText(/Ireland's place/, undefined, { timeout: 4000 });
+  expect(document.body.textContent).toMatch(/9th of 31 countries/);
+});
+
+test('the Asylum page shows decisions and temporary protection', async () => {
+  render(<MemoryRouter initialEntries={['/asylum']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findByRole('heading', { level: 1, name: /Asylum/ });
+  expect(await screen.findByRole('heading', { level: 2, name: 'Decisions on applications' }, { timeout: 4000 })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 2, name: 'Temporary protection' })).toBeInTheDocument();
 });

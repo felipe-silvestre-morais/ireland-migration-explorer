@@ -25,6 +25,32 @@
   ]
  },
  {
+  "id": "asylum_decisions",
+  "title": "Asylum decisions",
+  "counts": "First-instance decisions on asylum applications",
+  "source": {
+   "name": "Eurostat migr_asydcfsta: First instance decisions on applications by citizenship, age and sex",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_asydcfsta/default/table"
+  },
+  "coverage": [
+   2008,
+   2025
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "decision"
+  ],
+  "natLevel": "country",
+  "notes": [
+   "First-instance decisions only: appeals and later decisions aren't included.",
+   "Eurostat rounds figures to the nearest 5; the difference between nationalities and the published total is shown as unknown nationality.",
+   "People granted refugee status can apply for citizenship after three years' residence, rather than five."
+  ]
+ },
+ {
   "id": "census_occ",
   "title": "Workers by occupation and citizenship (Census 2022)",
   "counts": "People aged 15+ at work, by occupation",
@@ -119,6 +145,78 @@
    "Eurostat has no age breakdown for Ireland in 2005–2007 and 2009–2012, and no sex breakdown in 2005–2007; those figures are left out when you filter by age or sex.",
    "Where age and sex detail doesn't add up to the published total (Eurostat rounds small figures), the difference is shown as unknown.",
    "The large rise in 2011–2012 reflects a faster processing system and citizenship ceremonies introduced in 2011."
+  ]
+ },
+ {
+  "id": "eu_acq",
+  "title": "Citizenships granted across Europe",
+  "counts": "Citizenships granted each year",
+  "source": {
+   "name": "Eurostat migr_acq: Acquisition of citizenship by age, sex and former citizenship",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_acq/default/table"
+  },
+  "coverage": [
+   2005,
+   2024
+  ],
+  "dims": [
+   "year",
+   "geo"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "Eurostat figures as reported by each country. The UK stopped reporting after leaving the EU."
+  ]
+ },
+ {
+  "id": "eu_natrate",
+  "title": "Naturalisation rate across Europe",
+  "counts": "Citizenships granted per 1,000 non-citizen residents",
+  "source": {
+   "name": "Eurostat migr_acq: Acquisition of citizenship by age, sex and former citizenship; Eurostat migr_pop1ctz: Population on 1 January by citizenship",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_acq/default/table"
+  },
+  "coverage": [
+   2005,
+   2024
+  ],
+  "dims": [
+   "year",
+   "geo"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "Citizenships granted during the year divided by the number of residents who were not citizens on 1 January of that year.",
+   "A common measure of how often settled residents become citizens; it doesn't show how long people waited.",
+   "Eurostat's EU average (27 countries) starts in 2014.",
+   "Eurostat figures as reported by each country. The UK stopped reporting after leaving the EU."
+  ]
+ },
+ {
+  "id": "eu_noncit",
+  "title": "Non-citizen residents across Europe",
+  "counts": "Residents who are not citizens, per 1,000 residents (1 January)",
+  "source": {
+   "name": "Eurostat migr_pop1ctz: Population on 1 January by citizenship",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_pop1ctz/default/table"
+  },
+  "coverage": [
+   2005,
+   2025
+  ],
+  "dims": [
+   "year",
+   "geo"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "Eurostat figures as reported by each country. The UK stopped reporting after leaving the EU."
   ]
  },
  {
@@ -298,6 +396,31 @@
    "EU accession": "EU accession",
    "*": "Rest of world"
   }
+ },
+ {
+  "id": "temp_protection",
+  "title": "Temporary protection",
+  "counts": "People under temporary protection at the end of the year",
+  "source": {
+   "name": "Eurostat migr_asytpsm: Beneficiaries of temporary protection at the end of the month by citizenship",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_asytpsm/default/table"
+  },
+  "coverage": [
+   2022,
+   2026
+  ],
+  "dims": [
+   "year",
+   "nat"
+  ],
+  "natLevel": "country",
+  "notes": [
+   "End-of-year figures; for 2026, the latest month available (October).",
+   "Temporary protection began in March 2022 for people fleeing the war in Ukraine.",
+   "Under the proposed citizenship bill, time spent under temporary protection would not count towards naturalisation."
+  ]
  },
  {
   "id": "work_county",
