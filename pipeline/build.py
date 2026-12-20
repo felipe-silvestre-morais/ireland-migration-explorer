@@ -520,7 +520,62 @@ def build_protection():
     return out
 
 
-BUILDERS = {"flows": build_flows, "ppsn": build_ppsn, "census": build_census, "eurostat": build_eurostat, "work": build_work, "europe": build_europe, "protection": build_protection}
+CIT_GROUPS = {"NAT": "Nationals", "EU27_2020_FOR": "Other EU citizens", "NEU27_2020_FOR": "Non-EU citizens"}
+OUTCOME_NOTE = ("'Nationals' means each country's own citizens: Irish citizens for Ireland. Survey-based estimates, "
+                "rounded to whole percentages; small groups can move a lot from year to year.")
+
+
+def build_integration():
+    out = []
+    born, tot, noncit = {}, {}, {}
+    for r in es_rows("migr_pop3ctb", {"geo": None, "c_birth": ["FOR", "TOTAL"], "age": "TOTAL", "sex": "T"}, "_eu"):
+        g = es_geo(r["geo_code"])
+        if g and r["value"]:
+            (born if r["c_birth_code"] == "FOR" else tot)[(int(r["time"]), g)] = r["value"]
+    out.append(write("eu_foreignborn", "Residents born abroad across Europe", "Residents born in another country, per 1,000 residents (1 January)",
+                     es_source("migr_pop3ctb", "Population on 1 January by country of birth"), ["year", "geo"],
+                     [[y, g, 1000 * v / tot[(y, g)]] for (y, g), v in born.items() if tot.get((y, g))], "none", notes=[EU_NOTE]))
+    for r in es_rows("migr_pop1ctz", {"geo": None, "citizen": ["FOR_STLS", "TOTAL"], "age": "TOTAL", "sex": "T"}, "_eu"):
+        if r["geo_code"] == "IE" and r["citizen_code"] == "FOR_STLS" and r["value"]:
+            noncit[int(r["time"])] = r["value"]
+    rows = [[y, "Born abroad", v] for (y, g), v in born.items() if g == "IE"] + [[y, "Not Irish citizens", v] for y, v in noncit.items()]
+    out.append(write("ie_birth_cit", "Born abroad and not Irish citizens", "Residents of Ireland on 1 January",
+                     es_source("migr_pop3ctb", "Population on 1 January by country of birth; migr_pop1ctz by citizenship"), ["year", "flow"], rows, "none",
+                     notes=["The gap between the two lines is roughly the number of people born abroad who are Irish citizens: by naturalisation, "
+                            "by descent (for example children of Irish parents born in the UK) or from birth. It's an approximation: "
+                            "a small number of people born in Ireland are not Irish citizens."]))
+    specs = [("ie_employment", "lfsa_ergan", "Employment rates by citizenship", "Employment rate", "Share of people aged 20–64 in work", {"age": "Y20-64", "sex": "T"}),
+             ("ie_unemployment", "lfsa_urgan", "Unemployment rates by citizenship", "Unemployment rate", "Share of the labour force aged 20–64 without work and looking for it", {"age": "Y20-64", "sex": "T"}),
+             ("ie_poverty", "ilc_li31", "At-risk-of-poverty rate by group of citizenship", "At risk of poverty",
+              "Share of adults (18+) living on less than 60% of the national median income", {"age": "Y_GE18", "sex": "T", "unit": "PC"})]
+    for id_, code, name, title, counts, params in specs:
+        rows = []
+        for r in es_rows(code, {"geo": ["IE", "EU27_2020"], "citizen": list(CIT_GROUPS), **params}, "_cmp"):
+            if r["value"] is not None:
+                rows.append([int(r["time"]), es_geo(r["geo_code"]), CIT_GROUPS[r["citizen_code"]], r["value"]])
+        out.append(write(id_, title, counts, es_source(code, name), ["year", "geo", "cit"], rows, "none", notes=[OUTCOME_NOTE]))
+    return out
+
+
+def build_dual():
+    rows = []
+    for r in cso("F7048"):
+        lab = find(r, "citizenship")
+        if not lab.startswith("Ireland - ") or find(r, "sex") != "Both sexes" or not find(r, "occupation").startswith("All"):
+            continue
+        second = lab[len("Ireland - "):]
+        nat = to_iso(second) or residual(second, CENSUS_OCC_RESIDUALS)
+        if nat:
+            rows.append([int(find(r, "year")), nat, r["value"]])
+    return [write("census_dual", "Irish dual citizens at work (Census 2022)", "People aged 15+ at work who hold Irish and another citizenship",
+                  cso_source("F7048", "Population at Work by Citizenship, Occupation, Sex"), ["year", "nat"], rows, "mixed",
+                  {"Other Europe": "Rest of Europe", "EU14": "Rest of Europe", "EU accession": "Rest of Europe",
+                   "Africa": "Other Africa", "Asia": "Other Asia", "Americas": "Other America", "*": "Other countries"},
+                  ["Census 2022. Only people at work are published by second citizenship, so this undercounts all dual citizens.",
+                   "Includes people born Irish who also hold another citizenship, not only those who naturalised."])]
+
+
+BUILDERS = {"flows": build_flows, "ppsn": build_ppsn, "census": build_census, "eurostat": build_eurostat, "work": build_work, "europe": build_europe, "protection": build_protection, "integration": build_integration, "dual": build_dual}
 
 
 def write_countries():

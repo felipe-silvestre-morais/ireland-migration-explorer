@@ -50,3 +50,34 @@ def test_temporary_protection_is_year_end_stock_with_latest_month_for_current_ye
     by_year = _by(d["rows"], 0)
     assert by_year[(2025,)] > 50_000  # Ireland hosted well over 50,000 people under temporary protection
     assert any("month" in n.lower() for n in d["notes"])
+
+
+def test_foreign_born_share_matches_eurostat():
+    pop = {(int(r["time"]), r["geo_code"], r["c_birth_code"]): r["value"]
+           for r in es_rows("migr_pop3ctb", {"geo": None, "c_birth": ["FOR", "TOTAL"], "age": "TOTAL", "sex": "T"}, "_eu") if r["value"]}
+    rows = {(r[0], r[1]): r[-1] for r in load("eu_foreignborn")["rows"]}
+    assert rows[(2025, "IE")] == round(1000 * pop[(2025, "IE", "FOR")] / pop[(2025, "IE", "TOTAL")])
+    assert 150 < rows[(2025, "IE")] < 300
+
+
+def test_ireland_born_abroad_vs_non_citizens():
+    d = load("ie_birth_cit")
+    groups = {r[1] for r in d["rows"]}
+    assert groups == {"Born abroad", "Not Irish citizens"}
+    by = {(r[0], r[1]): r[-1] for r in d["rows"]}
+    assert by[(2025, "Born abroad")] > by[(2025, "Not Irish citizens")]
+
+
+def test_outcomes_by_citizenship_are_percentages_for_three_groups():
+    for ds in ("ie_employment", "ie_unemployment", "ie_poverty"):
+        d = load(ds)
+        assert {r[2] for r in d["rows"]} == {"Nationals", "Other EU citizens", "Non-EU citizens"}, ds
+        assert {r[1] for r in d["rows"]} == {"IE", "EU27"}, ds
+        assert all(0 <= r[-1] <= 100 for r in d["rows"]), ds
+
+
+def test_census_dual_citizens_are_irish_plus_second_citizenship():
+    d = load("census_dual")
+    nats = {r[1] for r in d["rows"]}
+    assert "GB" in nats and "US" in nats and "IE" not in nats
+    assert sum(r[-1] for r in d["rows"]) > 50_000  # Irish dual citizens at work, Census 2022

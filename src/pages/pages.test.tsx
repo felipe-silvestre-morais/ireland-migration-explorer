@@ -29,6 +29,7 @@ const PAGES: [string, RegExp][] = [
   ['/countries/BR', /Brazil/],
   ['/about', /About the data/],
   ['/europe', /Ireland in Europe/],
+  ['/settling-in', /Settling in/],
   ['/how-it-was-made', /Made with Claude/],
 ];
 
@@ -74,4 +75,10 @@ test('the Asylum page shows decisions and temporary protection', async () => {
   await screen.findByRole('heading', { level: 1, name: /Asylum/ });
   expect(await screen.findByRole('heading', { level: 2, name: 'Decisions on applications' }, { timeout: 4000 })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 2, name: 'Temporary protection' })).toBeInTheDocument();
+});
+
+test('Settling in estimates people born abroad who are Irish citizens, from the data', async () => {
+  render(<MemoryRouter initialEntries={['/settling-in']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findByText(/Born abroad, Irish citizens/, undefined, { timeout: 4000 });
+  expect(document.body.textContent).toMatch(/392,822/); // 1,267,144 born abroad − 874,322 not Irish citizens (2025)
 });

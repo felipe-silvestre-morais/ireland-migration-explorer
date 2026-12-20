@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell';
 import About from './pages/About';
 import Made from './pages/Made';
 import Europe from './pages/Europe';
+import Settling from './pages/Settling';
 import { PageHead } from './pages/common';
 import { CountryIndex, CountryProfile } from './pages/Country';
 import Overview from './pages/Overview';
@@ -21,6 +22,7 @@ export function AppRoutes() {
         <Route path="/citizenship" element={<Citizenship />} />
         <Route path="/asylum" element={<Asylum />} />
         <Route path="/europe" element={<Europe />} />
+        <Route path="/settling-in" element={<Settling />} />
         <Route path="/countries" element={<CountryIndex />} />
         <Route path="/countries/:iso" element={<CountryProfile />} />
         <Route path="/about" element={<About />} />
