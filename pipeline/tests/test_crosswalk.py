@@ -61,3 +61,38 @@ def test_all_eurostat_country_codes_resolve():
     codes = d["dimension"]["citizen"]["category"]["label"]
     unresolved = [c for c in codes if len(c) == 2 and to_iso(c) is None]
     assert unresolved == []
+
+
+@pytest.mark.parametrize("label,iso", [
+    ("Kosova", "XK"),
+    ("Macedonia, The Former Yugoslav Republic of", "MK"),
+    ("Korea (Republic of (South))", "KR"),
+    ("Korea (the Republic of) South Korea", "KR"),
+    ("Korea (Democratic Peoples Republic of (North))", "KP"),
+    ("Trinidad & Tobago", "TT"),
+    ("Myanmar (Formerly Burma)", "MM"),
+    ("Libyan Arab Jamahiriya", "LY"),
+    ("Paraquay", "PY"),
+    ("Palestinian Territory,Occupied", "PS"),
+    ("Malaysian", "MY"),
+    ("Timor East", "TL"),
+    ("Congo (Democratic Republic of)", "CD"),
+    ("Western Samoa", "WS"),
+    ("Latvia (Alien)", "LV"),
+    ("Estonia (alien)", "EE"),
+    ("Iran (Islamic Republic of)", "IR"),
+    ("Moldova (the Republic of)", "MD"),
+    ("Russian Federation (the)", "RU"),
+    ("Taiwan (Province of China)", "TW"),
+    ("Venezuela (Bolivarian Republic of)", "VE"),
+    ("Philippines (the)", "PH"),
+    ("No citizenship", "XS"),
+])
+def test_source_spellings(label, iso):
+    assert to_iso(label) == iso
+
+
+@pytest.mark.parametrize("label", ["Any country not listed elsewhere", "(Not Categorized)",
+                                   "Other Asia(1)", "Citizenship not stated", "No Country Entered"])
+def test_more_aggregates(label):
+    assert to_iso(label) is None

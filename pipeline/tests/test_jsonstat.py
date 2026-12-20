@@ -32,3 +32,8 @@ def test_dense_list_values_and_list_index():
 def test_flagged_value_becomes_none():
     d = dict(FIX, value={"0": 10, "1": 11, "2": 0, "3": 13}, status={"2": "c"})
     assert jsonstat_rows(d)[2]["value"] is None
+
+
+def test_low_reliability_flag_keeps_value():
+    d = dict(FIX, value={"0": 10, "1": 11, "2": 7, "3": 13}, status={"2": "u"})
+    assert jsonstat_rows(d)[2]["value"] == 7

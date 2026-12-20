@@ -1,8 +1,8 @@
 """Turn a JSON-stat 2.0 dataset into one dict per cell."""
 from itertools import product
 
-# Flags meaning "no usable number" (Eurostat: not available, confidential, unreliable).
-NULL_FLAGS = {":", "c", "u"}
+# Flags meaning "no usable number" (Eurostat: not available, confidential). "u" (low reliability) keeps its value.
+NULL_FLAGS = {":", "c"}
 
 
 def _codes(category: dict) -> list[str]:

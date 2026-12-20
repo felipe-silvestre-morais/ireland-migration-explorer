@@ -51,13 +51,23 @@ ALIASES = {
     "british": "GB", "irish": "IE", "brazilian": "BR", "indian": "IN", "chinese": "CN",
     "pakistani": "PK", "filipino": "PH", "nigerian": "NG", "south african": "ZA",
     "eswatini": "SZ", "cabo verde": "CV", "sao tome and principe": "ST",
+    # Department of Enterprise / Census spellings
+    "kosova": "XK", "macedonia former yugoslav republic of": "MK", "macedonia fyr": "MK",
+    "korea republic of south": "KR", "korea republic of south korea": "KR",
+    "korea democratic peoples republic of north": "KP", "trinidad tobago": "TT",
+    "myanmar formerly burma": "MM", "libyan arab jamahiriya": "LY", "paraquay": "PY",
+    "palestinian territory occupied": "PS", "malaysian": "MY", "timor east": "TL",
+    "congo democratic republic of": "CD", "western samoa": "WS", "latvia alien": "LV",
+    "estonia alien": "EE", "moldova republic of": "MD", "samoa usa": "AS",
+    "british national overseas": "GB", "serbia and montenegro": "RS",
+    "yugoslavia federal republic of": "RS", "tibet": "CN", "channel islands": "JE",
 }
 
 AGGREGATE_WORDS = re.compile(
     r"\b(total|all|other|others|rest of|eu\d|eu|europe|africa|asia|america|oceania|countries|"
     r"union|candidate|efta|aggregate|multiple|dual|not stated|nationalities|citizenships|"
     r"melanesia|micronesia region|polynesia|caribbean|territories|developed|soviet|yugoslavia|"
-    r"czechoslovakia|serbia and montenegro)\b", re.I)
+    r"czechoslovakia|serbia and montenegro|not listed|not entered|not stated|not categori\w*)\b", re.I)
 
 
 def _norm(s: str) -> str:
@@ -65,6 +75,7 @@ def _norm(s: str) -> str:
     s = re.sub(r"\(\d+\)|\*", "", s)              # footnote markers: "UK (1)", "Kosovo*"
     s = re.sub(r"\((the)\)", "", s, flags=re.I)  # "Netherlands (the)"
     s = re.sub(r"[^a-z ]", " ", s.lower())
+    s = re.sub(r"\bthe\b", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -85,6 +96,8 @@ def to_iso(label: str) -> str | None:
     if re.fullmatch(r"[A-Z]{2}", raw):
         if raw in SPECIAL or pycountry.countries.get(alpha_2=raw):
             return raw
+        return None
+    if re.fullmatch(r"[A-Z0-9_]+", raw):          # other source codes are aggregates
         return None
     if " - " in raw:                               # "Ireland - Poland" dual citizenship
         return None

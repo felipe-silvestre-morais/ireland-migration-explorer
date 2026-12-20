@@ -1,0 +1,368 @@
+[
+ {
+  "id": "asylum",
+  "title": "First-time asylum applicants",
+  "counts": "People applying for international protection for the first time",
+  "source": {
+   "name": "Eurostat migr_asyappctza: Asylum applicants by citizenship, age and sex",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_asyappctza/default/table"
+  },
+  "coverage": [
+   2008,
+   2025
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "sex",
+   "age"
+  ],
+  "natLevel": "country"
+ },
+ {
+  "id": "census_occ",
+  "title": "Workers by occupation and citizenship (Census 2022)",
+  "counts": "People aged 15+ at work, by occupation",
+  "source": {
+   "name": "CSO F7048: Population at Work by Citizenship, Occupation, Sex",
+   "licence": "CC BY 4.0, Central Statistics Office",
+   "downloaded": "2026-12-20",
+   "url": "https://data.cso.ie/table/F7048"
+  },
+  "coverage": [
+   2022,
+   2022
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "sex",
+   "occ"
+  ],
+  "natLevel": "mixed",
+  "groupMap": {
+   "Other Europe": "Rest of Europe",
+   "EU14": "Rest of Europe",
+   "EU accession": "Rest of Europe",
+   "Africa": "Other Africa",
+   "Asia": "Other Asia",
+   "Americas": "Other America",
+   "*": "Other countries"
+  },
+  "notes": [
+   "Census 2022 only. People with Irish and another citizenship are counted as Irish."
+  ]
+ },
+ {
+  "id": "census_res",
+  "title": "Residents by citizenship (Census)",
+  "counts": "People usually living in Ireland on Census night",
+  "source": {
+   "name": "CSO F5002: Population by Citizenship, Age, County",
+   "licence": "CC BY 4.0, Central Statistics Office",
+   "downloaded": "2026-12-20",
+   "url": "https://data.cso.ie/table/F5002"
+  },
+  "coverage": [
+   2011,
+   2022
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "age",
+   "county"
+  ],
+  "natLevel": "mixed",
+  "groupMap": {
+   "EU14": "Other EU",
+   "EU accession": "Other EU",
+   "Other Europe": "Rest of Europe",
+   "Africa": "Africa",
+   "Asia": "Other Asia",
+   "Americas": "Other America",
+   "*": "Other countries"
+  },
+  "notes": [
+   "Census years only: 2011, 2016 and 2022. Smaller countries are grouped by the CSO.",
+   "Dublin, Cork, Galway, Limerick and Waterford local authorities are combined into counties."
+  ]
+ },
+ {
+  "id": "citizenship",
+  "title": "Citizenships granted",
+  "counts": "People granted Irish citizenship (naturalisation and other routes), by former citizenship",
+  "source": {
+   "name": "Eurostat migr_acq: Acquisition of citizenship by age, sex and former citizenship",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_acq/default/table"
+  },
+  "coverage": [
+   2005,
+   2024
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "sex",
+   "age"
+  ],
+  "natLevel": "country",
+  "notes": [
+   "Eurostat has no age breakdown for Ireland in 2005–2007 and 2009–2012, and no sex breakdown in 2005–2007; those figures are left out when you filter by age or sex.",
+   "The large rise in 2011–2012 reflects a faster processing system and citizenship ceremonies introduced in 2011."
+  ]
+ },
+ {
+  "id": "flows_age",
+  "title": "Migration by age and sex",
+  "counts": "People moving to or from Ireland in the 12 months to April",
+  "source": {
+   "name": "CSO PEA03: Estimated Migration by Age Group, Sex",
+   "licence": "CC BY 4.0, Central Statistics Office",
+   "downloaded": "2026-12-20",
+   "url": "https://data.cso.ie/table/PEA03"
+  },
+  "coverage": [
+   2005,
+   2026
+  ],
+  "dims": [
+   "year",
+   "flow",
+   "sex",
+   "age"
+  ],
+  "natLevel": "none"
+ },
+ {
+  "id": "flows_cit",
+  "title": "Migration by citizenship group",
+  "counts": "People moving to or from Ireland in the 12 months to April, by citizenship",
+  "source": {
+   "name": "CSO PEA24: Estimated Immigration by Citizenship (and PEA23 Emigration)",
+   "licence": "CC BY 4.0, Central Statistics Office",
+   "downloaded": "2026-12-20",
+   "url": "https://data.cso.ie/table/PEA24"
+  },
+  "coverage": [
+   2005,
+   2026
+  ],
+  "dims": [
+   "year",
+   "flow",
+   "sex",
+   "nat"
+  ],
+  "natLevel": "group",
+  "groupMap": {
+   "IE": "IE",
+   "GB": "UK",
+   "EU14": "EU14",
+   "EU accession": "EU accession",
+   "*": "Rest of world"
+  },
+  "notes": [
+   "The CSO publishes migration by broad citizenship group only, not by individual country."
+  ]
+ },
+ {
+  "id": "flows_edu",
+  "title": "Migration by education level",
+  "counts": "People aged 15+ moving to or from Ireland in the 12 months to April",
+  "source": {
+   "name": "CSO PEA19: Estimated Migration Aged 15+ by Education Level",
+   "licence": "CC BY 4.0, Central Statistics Office",
+   "downloaded": "2026-12-20",
+   "url": "https://data.cso.ie/table/PEA19"
+  },
+  "coverage": [
+   2009,
+   2022
+  ],
+  "dims": [
+   "year",
+   "flow",
+   "sex",
+   "edu"
+  ],
+  "natLevel": "none"
+ },
+ {
+  "id": "permits_first",
+  "title": "First residence permits",
+  "counts": "First residence permits issued to non-EU citizens, by reason",
+  "source": {
+   "name": "Eurostat migr_resfirst: First permits by reason and citizenship",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_resfirst/default/table"
+  },
+  "coverage": [
+   2008,
+   2025
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "reason"
+  ],
+  "natLevel": "country",
+  "notes": [
+   "Covers non-EU/EEA citizens only: EU citizens do not need a permit to live in Ireland.",
+   "Eurostat flags many of Ireland's permit figures as having low reliability."
+  ]
+ },
+ {
+  "id": "permits_valid",
+  "title": "All valid residence permits",
+  "counts": "Residence permits valid on 31 December (non-EU citizens)",
+  "source": {
+   "name": "Eurostat migr_resvalid: All valid permits by reason and citizenship",
+   "licence": "Reuse permitted with attribution, © European Union, Eurostat",
+   "downloaded": "2026-12-20",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/migr_resvalid/default/table"
+  },
+  "coverage": [
+   2008,
+   2025
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "reason"
+  ],
+  "natLevel": "country",
+  "notes": [
+   "Eurostat flags many of Ireland's permit figures as having low reliability."
+  ]
+ },
+ {
+  "id": "ppsn_country",
+  "title": "New PPS numbers for foreign nationals",
+  "counts": "PPS numbers issued to non-Irish nationals (a proxy for new arrivals who work, study or use public services)",
+  "source": {
+   "name": "CSO FNA10: PPSN Allocations to Foreign Nationals by Country",
+   "licence": "CC BY 4.0, Central Statistics Office",
+   "downloaded": "2026-12-20",
+   "url": "https://data.cso.ie/table/FNA10"
+  },
+  "coverage": [
+   2005,
+   2018
+  ],
+  "dims": [
+   "year",
+   "nat"
+  ],
+  "natLevel": "country",
+  "notes": [
+   "A PPS number is needed to work or use public services, so it approximates new arrivals; not everyone who gets one stays."
+  ]
+ },
+ {
+  "id": "ppsn_demo",
+  "title": "New PPS numbers by age and sex",
+  "counts": "PPS numbers issued to non-Irish nationals",
+  "source": {
+   "name": "CSO FNA06: PPSN Allocations to Foreign Nationals by Age, Sex",
+   "licence": "CC BY 4.0, Central Statistics Office",
+   "downloaded": "2026-12-20",
+   "url": "https://data.cso.ie/table/FNA06"
+  },
+  "coverage": [
+   2005,
+   2018
+  ],
+  "dims": [
+   "year",
+   "nat",
+   "sex",
+   "age"
+  ],
+  "natLevel": "group",
+  "groupMap": {
+   "GB": "UK",
+   "US": "US",
+   "EU14": "EU14",
+   "EU accession": "EU accession",
+   "*": "Rest of world"
+  }
+ },
+ {
+  "id": "work_county",
+  "title": "Employment permits by county",
+  "counts": "Employment permits issued, by employer's county",
+  "source": {
+   "name": "Department of Enterprise, Tourism and Employment: Employment permit statistics",
+   "licence": "PSI General Licence / CC BY 4.0, Department of Enterprise, Tourism and Employment",
+   "downloaded": "2026-12-20",
+   "url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/"
+  },
+  "coverage": [
+   2009,
+   2025
+  ],
+  "dims": [
+   "year",
+   "county"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "No breakdown files are published for 2013.",
+   "Permits for employers outside the State or with no county are left out."
+  ]
+ },
+ {
+  "id": "work_nat",
+  "title": "Employment permits by nationality",
+  "counts": "Employment permits issued (new and renewals)",
+  "source": {
+   "name": "Department of Enterprise, Tourism and Employment: Employment permit statistics",
+   "licence": "PSI General Licence / CC BY 4.0, Department of Enterprise, Tourism and Employment",
+   "downloaded": "2026-12-20",
+   "url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/"
+  },
+  "coverage": [
+   2009,
+   2025
+  ],
+  "dims": [
+   "year",
+   "nat"
+  ],
+  "natLevel": "country",
+  "notes": [
+   "No breakdown files are published for 2013.",
+   "EU/EEA citizens don't need an employment permit."
+  ]
+ },
+ {
+  "id": "work_sector",
+  "title": "Employment permits by sector",
+  "counts": "Employment permits issued (new and renewals)",
+  "source": {
+   "name": "Department of Enterprise, Tourism and Employment: Employment permit statistics",
+   "licence": "PSI General Licence / CC BY 4.0, Department of Enterprise, Tourism and Employment",
+   "downloaded": "2026-12-20",
+   "url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/"
+  },
+  "coverage": [
+   2009,
+   2025
+  ],
+  "dims": [
+   "year",
+   "sector"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "No breakdown files are published for 2013.",
+   "Sector categories changed in 2020 (to the NACE classification), so sectors before and after 2020 aren't directly comparable."
+  ]
+ }
+]
