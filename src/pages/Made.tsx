@@ -4,6 +4,7 @@ import { PageHead } from './common';
 export const AUTHOR = 'Felipe Silvestre Santos de Morais';
 export const AUTHOR_URL = 'https://github.com/felipe-silvestre-morais';
 const REPO = `${AUTHOR_URL}/ireland-migration-explorer`;
+export const BILL_URL = 'https://www.oireachtas.ie/en/press-centre/press-releases/20261119-joint-committee-on-justice-home-affairs-and-migration-to-meet-for-pre-legislative-scrutiny-of-the-general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/';
 
 export default function Made() {
   const { search } = useLocation();
@@ -19,8 +20,15 @@ export default function Made() {
 
       <h2>Why I made it</h2>
       <p>
-        Figures on immigration and citizenship in Ireland are public, but they're spread across the CSO, Eurostat and the Department of Enterprise,
-        each in its own format. I wanted one place where anyone can explore them, filter by nationality, sex, age and more, and share exactly what they see.
+        I made this site to help Irish society discuss the <a href={BILL_URL}>Irish Nationality and Citizenship (Amendment) Bill 2026</a>,
+        now before the Oireachtas, which would change the rules for becoming an Irish citizen by naturalisation. Among other changes, it proposes
+        raising the residence needed to apply from five years to eight.
+      </p>
+      <p>
+        A debate like this goes better when everyone can see the same facts: how many people come to Ireland, from where, why, and how many become citizens.
+        Those figures are public, but they're spread across the CSO, Eurostat and the Department of Enterprise, each in its own format.
+        This site puts them in one place, so anyone can explore them, filter by nationality, sex, age and more, and share exactly what they see.
+        It doesn't take a side on the bill.
       </p>
 
       <h2>How it was built</h2>

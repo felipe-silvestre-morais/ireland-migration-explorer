@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom';
 import { KpiTile } from '../components/KpiTile';
 import { fmt } from '../components/DataTable';
 import { TrendCard } from '../charts/Viz';
@@ -5,6 +6,7 @@ import { usePageData } from '../state/page';
 import { GROUP_ORDER, PageState, groupLabel, latest, netByYear } from './common';
 
 export default function Overview() {
+  const { search } = useLocation();
   const { data, error } = usePageData(['flows_cit', 'citizenship', 'permits_first', 'asylum']);
   if (!data) return <PageState error={error} />;
   const { flows_cit: flows, citizenship, permits_first: permits, asylum } = data.ds;
@@ -28,6 +30,10 @@ export default function Overview() {
         <p className="hero__sub">
           {fmt.format(nonIrish.value)} of them were not Irish citizens. In {cit.year}, {fmt.format(cit.value)} people became Irish citizens.
           Use the filters above to focus on a nationality, sex, age group or period; every chart says where its numbers come from.
+        </p>
+        <p className="hero__note">
+          Made to support public discussion of the citizenship bill now before the Oireachtas, which would change the rules for naturalisation.{' '}
+          <Link to={{ pathname: '/how-it-was-made', search }}>Why this site exists</Link>
         </p>
       </section>
 

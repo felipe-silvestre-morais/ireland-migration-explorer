@@ -48,3 +48,15 @@ test('the "how it was made" page names its author and links to their GitHub', as
   expect(screen.getAllByText(/Felipe Silvestre Santos de Morais/).length).toBeGreaterThan(0);
   expect(screen.getByRole('link', { name: /github\.com\/felipe-silvestre-morais$/ })).toHaveAttribute('href', 'https://github.com/felipe-silvestre-morais');
 });
+
+test('the site says it was made to inform debate on the citizenship bill', async () => {
+  render(<MemoryRouter initialEntries={['/how-it-was-made']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findByRole('heading', { level: 1, name: /Made with Claude/ });
+  expect(screen.getAllByText(/Irish Nationality and Citizenship \(Amendment\) Bill 2026/).length).toBeGreaterThan(0);
+});
+
+test('the overview points to why the site was made', async () => {
+  render(<MemoryRouter initialEntries={['/']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findByRole('heading', { level: 1, name: /people moved to Ireland/ });
+  expect(screen.getByRole('link', { name: /why this site exists/i })).toHaveAttribute('href', '/how-it-was-made');
+});
