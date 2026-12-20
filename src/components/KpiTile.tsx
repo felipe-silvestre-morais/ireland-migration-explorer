@@ -1,7 +1,7 @@
 import { fmt } from './DataTable';
 
-export function KpiTile({ label, value, previous, year, spark }:
-  { label: string; value: number | null | undefined; previous?: number | null; year?: string; spark?: (number | null)[] }) {
+export function KpiTile({ label, value, previous, year, spark, comparedTo = 'the year before' }:
+  { label: string; value: number | null | undefined; previous?: number | null; year?: string; spark?: (number | null)[]; comparedTo?: string }) {
   const delta = value != null && previous ? (value - previous) / previous : null;
   const pts = (spark ?? []).filter((v): v is number => v != null);
   const max = Math.max(...pts, 1);
@@ -12,7 +12,7 @@ export function KpiTile({ label, value, previous, year, spark }:
       <p className="kpi__label">{label}{year ? `, ${year}` : ''}</p>
       <p className="kpi__value">{value == null ? '–' : fmt.format(value)}</p>
       <p className="kpi__delta">
-        {delta == null ? '\u00a0' : `${delta >= 0 ? 'Up' : 'Down'} ${Math.abs(delta * 100).toFixed(0)}% on the year before`}
+        {delta == null ? '\u00a0' : `${delta >= 0 ? 'Up' : 'Down'} ${Math.abs(delta * 100).toFixed(0)}% on ${comparedTo}`}
       </p>
       {pts.length > 1 && (
         <svg className="kpi__spark" viewBox="0 0 100 32" preserveAspectRatio="none" width="100%" aria-hidden>

@@ -89,7 +89,7 @@ export function CountryProfile() {
         {' '}Charts here ignore the nationality filter and always show {country.name}; other filters still apply.
       </PageHead>
       <div className="kpis">
-        {census && <KpiTile label={`${country.name} citizens living in Ireland`} year={`Census ${census.year}`} value={census.value} previous={census.prev} spark={census.spark} />}
+        {census && <KpiTile label={`${country.name} citizens living in Ireland`} year={`Census ${census.year}`} value={census.value} previous={census.prev} spark={census.spark} comparedTo="the previous Census" />}
         {cit && <KpiTile label="Became Irish citizens" year={String(cit.year)} value={cit.value} previous={cit.prev} spark={cit.spark} />}
         {perm && <KpiTile label="First residence permits" year={String(perm.year)} value={perm.value} previous={perm.prev} spark={perm.spark} />}
         {has('work_nat') && (() => { const w = k('work_nat'); return <KpiTile label="Employment permits" year={String(w.year)} value={w.value} previous={w.prev} spark={w.spark} />; })()}
