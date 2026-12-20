@@ -14,7 +14,7 @@ export interface ChartCardProps {
   notes?: string[];
   /** Return a PNG data URL of the chart, if it can make one. */
   onPng?: () => string | undefined;
-  wide?: boolean;
+  size?: 'wide' | '8' | '4';
   children: ReactNode;
 }
 
@@ -36,7 +36,7 @@ export function toCsv(columns: string[], result: QueryResult): string {
   return lines.join('\n');
 }
 
-export function ChartCard({ title, counts, source, result, columns, notes, onPng, wide, children }: ChartCardProps) {
+export function ChartCard({ title, counts, source, result, columns, notes, onPng, size, children }: ChartCardProps) {
   const [table, setTable] = useState(false);
   const cols = columns ?? result.series[0]?.key.map((_, i) => `Key ${i + 1}`) ?? [];
   const banners: string[] = [
@@ -47,7 +47,7 @@ export function ChartCard({ title, counts, source, result, columns, notes, onPng
   ];
 
   return (
-    <section className={`card${wide ? ' card--wide' : ''}`} aria-label={title}>
+    <section className={`card${size ? ` card--${size}` : ''}`} aria-label={title}>
       <header className="card__head">
         <div>
           <h3 className="card__title">{title}</h3>
