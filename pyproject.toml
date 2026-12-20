@@ -2,7 +2,7 @@
 name = "pipeline"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["requests", "openpyxl", "shapely"]
+dependencies = ["requests", "openpyxl", "xlrd", "pycountry", "pycountry-convert"]
 
 [tool.pytest.ini_options]
 testpaths = ["pipeline/tests"]
