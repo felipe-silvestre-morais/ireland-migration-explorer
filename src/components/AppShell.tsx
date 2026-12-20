@@ -1,3 +1,4 @@
+import { AUTHOR, AUTHOR_URL } from '../pages/Made';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
@@ -110,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div>
           Built from official statistics published by the CSO, Eurostat and the Department of Enterprise, Tourism and Employment.
           Figures are as published; see <NavLink to={{ pathname: '/about', search: location.search }}>About the data</NavLink> for definitions and caveats.
-          {' '}Made with Claude: <NavLink to={{ pathname: '/how-it-was-made', search: location.search }}>how it was made</NavLink>.
+          {' '}Made by <a href={AUTHOR_URL}>{AUTHOR}</a> with Claude: <NavLink to={{ pathname: '/how-it-was-made', search: location.search }}>how it was made</NavLink>.
         </div>
       </footer>
     </>

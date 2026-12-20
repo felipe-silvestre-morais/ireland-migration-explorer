@@ -41,3 +41,10 @@ test('the navigation links to the page about how the site was made', async () =>
   await screen.findByRole('heading', { level: 1, name: /Made with Claude/ });
   expect(screen.getAllByRole('link', { name: 'How it was made' })[0]).toHaveAttribute('href', '/how-it-was-made');
 });
+
+test('the "how it was made" page names its author and links to their GitHub', async () => {
+  render(<MemoryRouter initialEntries={['/how-it-was-made']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findByRole('heading', { level: 1, name: /Made with Claude/ });
+  expect(screen.getAllByText(/Felipe Silvestre Santos de Morais/).length).toBeGreaterThan(0);
+  expect(screen.getByRole('link', { name: /github\.com\/felipe-silvestre-morais$/ })).toHaveAttribute('href', 'https://github.com/felipe-silvestre-morais');
+});

@@ -1,15 +1,21 @@
 import { Link, useLocation } from 'react-router-dom';
 import { PageHead } from './common';
 
-const REPO = 'https://github.com/felipe-silvestre-morais/ireland-migration-explorer';
+export const AUTHOR = 'Felipe Silvestre Santos de Morais';
+export const AUTHOR_URL = 'https://github.com/felipe-silvestre-morais';
+const REPO = `${AUTHOR_URL}/ireland-migration-explorer`;
 
 export default function Made() {
   const { search } = useLocation();
   return (
     <div className="prose">
       <PageHead title="Made with Claude">
-        I built this site together with Claude, an AI assistant made by Anthropic. I decided what it should show and who it's for; Claude wrote the code and gathered the data, step by step, with me reviewing along the way.
+        I'm {AUTHOR}, and I built this site together with Claude, an AI assistant made by Anthropic. I decided what it should show and who it's for; Claude wrote the code and gathered the data, step by step, with me reviewing along the way.
       </PageHead>
+
+      <p className="byline">
+        Made by <strong>{AUTHOR}</strong> · <a href={AUTHOR_URL}>github.com/felipe-silvestre-morais</a>
+      </p>
 
       <h2>Why I made it</h2>
       <p>
