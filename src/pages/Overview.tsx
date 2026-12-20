@@ -1,0 +1,53 @@
+import { KpiTile } from '../components/KpiTile';
+import { fmt } from '../components/DataTable';
+import { TrendCard } from '../charts/Viz';
+import { usePageData } from '../state/page';
+import { GROUP_ORDER, PageState, groupLabel, latest, netByYear } from './common';
+
+export default function Overview() {
+  const { data, error } = usePageData(['flows_cit', 'citizenship', 'permits_first', 'asylum']);
+  if (!data) return <PageState error={error} />;
+  const { flows_cit: flows, citizenship, permits_first: permits, asylum } = data.ds;
+
+  const imm = latest(flows, (r) => r[1] === 'Immigrants');
+  const emi = latest(flows, (r) => r[1] === 'Emigrants');
+  const nonIrish = latest(flows, (r) => r[1] === 'Immigrants' && r[3] !== 'IE');
+  const cit = latest(citizenship);
+  const perm = latest(permits);
+  const netSeries = netByYear(imm.by, emi.by);
+  const [netYear, net] = netSeries[netSeries.length - 1];
+  const netPrev = netSeries[netSeries.length - 2]?.[1];
+  const netSpark = netSeries.map(([, v]) => v);
+
+  return (
+    <>
+      <section className="hero" aria-labelledby="hero-line">
+        <h1 className="hero__line" id="hero-line">
+          In the year to April {imm.year}, <strong>{fmt.format(imm.value)}</strong> people moved to Ireland.
+        </h1>
+        <p className="hero__sub">
+          {fmt.format(nonIrish.value)} of them were not Irish citizens. In {cit.year}, {fmt.format(cit.value)} people became Irish citizens.
+          Use the filters above to focus on a nationality, sex, age group or period; every chart says where its numbers come from.
+        </p>
+      </section>
+
+      <div className="kpis">
+        <KpiTile label="People who moved to Ireland" year={`year to April ${imm.year}`} value={imm.value} previous={imm.prev} spark={imm.spark} />
+        <KpiTile label="Net migration" year={`year to April ${netYear}`} value={net} previous={netPrev} spark={netSpark} />
+        <KpiTile label="Citizenships granted" year={String(cit.year)} value={cit.value} previous={cit.prev} spark={cit.spark} />
+        <KpiTile label="First residence permits" year={String(perm.year)} value={perm.value} previous={perm.prev} spark={perm.spark} />
+      </div>
+
+      <div className="grid">
+        <TrendCard data={data} id="flows_cit" size="wide" tall title="Who moved to Ireland, by citizenship"
+          counts="People moving to Ireland in the 12 months to April each year" by="nat" stacked events
+          opts={{ fixed: { flow: ['Immigrants'] } }} labelOf={groupLabel} order={GROUP_ORDER} />
+        <TrendCard data={data} id="flows_cit" title="Arriving and leaving" by="flow" events
+          counts="People moving to and from Ireland, 12 months to April" />
+        <TrendCard data={data} id="citizenship" title="Citizenships granted each year" area events />
+        <TrendCard data={data} id="permits_first" title="First residence permits, by reason" by="reason" stacked />
+        <TrendCard data={data} id="asylum" title="First-time asylum applications" area events />
+      </div>
+    </>
+  );
+}

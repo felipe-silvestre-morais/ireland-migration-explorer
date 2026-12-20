@@ -5,3 +5,5 @@ pipeline/raw/
 __pycache__/
 .pytest_cache/
 .superpowers/
+*.tsbuildinfo
+.claude/
