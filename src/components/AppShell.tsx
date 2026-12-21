@@ -9,12 +9,12 @@ import { FilterBar } from './FilterBar';
 
 export const NAV = [
   { to: '/', label: 'Overview' },
+  { to: '/citizenship', label: 'Citizenship' },
+  { to: '/applying', label: 'Applying' },
   { to: '/arrivals', label: 'Arrivals' },
   { to: '/permits', label: 'Permits' },
   { to: '/work', label: 'Work' },
   { to: '/living-here', label: 'Living here' },
-  { to: '/citizenship', label: 'Citizenship' },
-  { to: '/applying', label: 'Applying' },
   { to: '/asylum', label: 'Asylum' },
   { to: '/settling-in', label: 'Settling in' },
   { to: '/europe', label: 'Ireland in Europe' },
