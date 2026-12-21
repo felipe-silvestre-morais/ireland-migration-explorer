@@ -14,6 +14,7 @@ export const NAV = [
   { to: '/work', label: 'Work' },
   { to: '/living-here', label: 'Living here' },
   { to: '/citizenship', label: 'Citizenship' },
+  { to: '/applying', label: 'Applying' },
   { to: '/asylum', label: 'Asylum' },
   { to: '/settling-in', label: 'Settling in' },
   { to: '/europe', label: 'Ireland in Europe' },

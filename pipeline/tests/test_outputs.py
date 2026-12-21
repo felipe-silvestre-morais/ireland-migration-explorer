@@ -8,10 +8,10 @@ import pytest
 from pipeline.crosswalk import to_iso
 
 OUT = Path(__file__).parents[2] / "public" / "data"
-ALLOWED = {"year", "nat", "sex", "age", "reason", "sector", "county", "edu", "occ", "flow", "geo", "decision", "cit"}
+ALLOWED = {"year", "nat", "sex", "age", "reason", "sector", "county", "edu", "occ", "flow", "geo", "decision", "cit", "measure"}
 EXPECTED = {"flows_age", "flows_cit", "flows_edu", "ppsn_country", "ppsn_demo", "permits_first",
             "permits_valid", "citizenship", "asylum", "census_res", "census_occ", "work_nat",
-            "work_sector", "work_county", "eu_natrate", "eu_acq", "eu_noncit", "asylum_decisions", "temp_protection", "eu_foreignborn", "ie_birth_cit", "ie_employment", "ie_unemployment", "ie_poverty", "census_dual"}
+            "work_sector", "work_county", "eu_natrate", "eu_acq", "eu_noncit", "asylum_decisions", "temp_protection", "eu_foreignborn", "ie_birth_cit", "ie_employment", "ie_unemployment", "ie_poverty", "census_dual", "cit_process", "cit_median", "cit_backlog", "cit_refugees"}
 
 pytestmark = pytest.mark.skipif(not (OUT / "manifest.json").exists(), reason="not built")
 

@@ -30,6 +30,7 @@ const PAGES: [string, RegExp][] = [
   ['/about', /About the data/],
   ['/europe', /Ireland in Europe/],
   ['/settling-in', /Settling in/],
+  ['/applying', /Applying for citizenship/],
   ['/how-it-was-made', /Made with Claude/],
 ];
 
@@ -81,4 +82,13 @@ test('Settling in estimates people born abroad who are Irish citizens, from the 
   render(<MemoryRouter initialEntries={['/settling-in']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
   await screen.findByText(/Born abroad, Irish citizens/, undefined, { timeout: 4000 });
   expect(document.body.textContent).toMatch(/392,822/); // 1,267,144 born abroad − 874,322 not Irish citizens (2025)
+});
+
+test('Applying for citizenship shows the official figures and says what is not recorded', async () => {
+  render(<MemoryRouter initialEntries={['/applying']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  await screen.findAllByText(/Applications waiting/, undefined, { timeout: 4000 });
+  const text = document.body.textContent ?? '';
+  expect(text).toMatch(/41,511/);
+  expect(text).toMatch(/61,391/);
+  expect(text).toMatch(/doesn't record how long applicants had lived here/);
 });

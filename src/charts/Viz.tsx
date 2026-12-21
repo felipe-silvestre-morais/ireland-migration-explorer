@@ -58,11 +58,11 @@ export function TrendCard(p: Common & { by?: Dim; stacked?: boolean; area?: bool
 }
 
 /** Ranked horizontal bars. Clicking a bar adds it as a filter, when `onPick` is given. */
-export function RankCard(p: Common & { dim: Dim; top?: number; labelOf?: (k: string) => string; onPick?: (key: string) => void; selected?: string[] }) {
+export function RankCard(p: Common & { dim: Dim; top?: number; labelOf?: (k: string) => string; onPick?: (key: string) => void; selected?: string[]; order?: string[] }) {
   const t = useChartTheme();
   const { r, chart, card } = useCard({ ...p, opts: withOwnDim(p.opts, p.dim) }, [p.dim]);
-  const option = useMemo(() => r && r.status === 'ok' ? rankOption(r, t, { top: p.top, labelOf: p.labelOf, selected: p.selected }) : null,
-    [r, t, p.top, p.labelOf, p.selected]);
+  const option = useMemo(() => r && r.status === 'ok' ? rankOption(r, t, { top: p.top, labelOf: p.labelOf, selected: p.selected, order: p.order }) : null,
+    [r, t, p.top, p.labelOf, p.selected, p.order]);
   return card(option && (
     <EChart ref={chart} option={option} className={p.tall ? 'chart chart--tall' : 'chart'} ariaLabel={`${p.title}: ranking`}
       minHeight={categoryHeight(option.yAxis.data)}

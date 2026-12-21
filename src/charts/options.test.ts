@@ -80,3 +80,9 @@ test('category charts grow tall enough for their rows and wrapped names', () => 
   expect(categoryHeight([longName, ...short])).toBeGreaterThan(categoryHeight(['X', ...short]));
   expect(categoryHeight(['A', 'B'])).toBeLessThan(320);
 });
+
+test('rankings can keep a natural order (e.g. waiting-time bands) instead of sorting by size', () => {
+  const o = rankOption(r([{ key: ['Under 1 year'], value: 9 }, { key: ['Over 4 years'], value: 3 }, { key: ['3–4 years'], value: 1 }]), theme,
+    { order: ['Under 1 year', '3–4 years', 'Over 4 years'] });
+  expect(o.yAxis.data).toEqual(['Over 4 years', '3–4 years', 'Under 1 year']); // drawn bottom-up, so first in order is on top
+});

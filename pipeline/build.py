@@ -20,6 +20,14 @@ from .sources import RAW, fetch_cso, fetch_eurostat
 
 OUT = Path(__file__).parents[1] / "public" / "data"
 DOWNLOADED = date.today().isoformat()
+
+
+def fetched_on(pattern: str) -> str:
+    """Date the cached source files matching `pattern` were downloaded (earliest), not the build date."""
+    files = list(RAW.glob(pattern))
+    if not files:
+        return DOWNLOADED
+    return date.fromtimestamp(min(f.stat().st_mtime for f in files)).isoformat()
 FIRST_YEAR = 2005
 NO_AGE = "Not broken down"
 ES_U_NOTE = "Eurostat flags many of Ireland's permit figures as having low reliability."
@@ -30,12 +38,12 @@ DETE_LICENCE = "PSI General Licence / CC BY 4.0, Department of Enterprise, Touri
 
 
 def cso_source(code: str, name: str) -> dict:
-    return {"name": f"CSO {code}: {name}", "licence": CSO_LICENCE, "downloaded": DOWNLOADED,
+    return {"name": f"CSO {code}: {name}", "licence": CSO_LICENCE, "downloaded": fetched_on(f"cso_{code}.json"),
             "url": f"https://data.cso.ie/table/{code}"}
 
 
 def es_source(code: str, name: str) -> dict:
-    return {"name": f"Eurostat {code}: {name}", "licence": ES_LICENCE, "downloaded": DOWNLOADED,
+    return {"name": f"Eurostat {code}: {name}", "licence": ES_LICENCE, "downloaded": fetched_on(f"es_{code}*.json"),
             "url": f"https://ec.europa.eu/eurostat/databrowser/view/{code}/default/table"}
 
 
@@ -421,7 +429,7 @@ def build_work():
                 if c:
                     by_kind[kind].append([year, c, v])
     src = {"name": "Department of Enterprise, Tourism and Employment: Employment permit statistics", "licence": DETE_LICENCE,
-           "downloaded": DOWNLOADED, "url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/"}
+           "downloaded": fetched_on("dete/*"), "url": "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/statistics/"}
     gap = "No breakdown files are published for 2013."
     return [
         write("work_nat", "Employment permits by nationality", "Employment permits issued (new and renewals)", src, ["year", "nat"],
@@ -575,7 +583,36 @@ def build_dual():
                    "Includes people born Irish who also hold another citizenship, not only those who naturalised."])]
 
 
-BUILDERS = {"flows": build_flows, "ppsn": build_ppsn, "census": build_census, "eurostat": build_eurostat, "work": build_work, "europe": build_europe, "protection": build_protection, "integration": build_integration, "dual": build_dual}
+def build_process():
+    from .pq_figures import FIGURES, answer_url
+    PQ_LICENCE = "Oireachtas (Open Data) PSI Licence"
+
+    def src(key, label):
+        return {"name": f"Dáil written answer, Minister for Justice ({label})", "url": answer_url(key),
+                "licence": PQ_LICENCE, "downloaded": fetched_on("pq_*.xml")}
+
+    rows = lambda ds: [[f["year"], f["measure"], f["value"]] for f in FIGURES if f["dataset"] == ds]
+    revised = "Figures are as given in the Minister's answers and 'may be subject to data cleansing': where answers differ, the most recent is used."
+    return [
+        write("cit_process", "Citizenship applications and decisions", "Naturalisation applications received, certificates issued and refusals each year",
+              src("2026-11-24", "24 November 2026"), ["year", "measure"], rows("cit_process"), "none",
+              notes=["2021–2025 from the answer of 24 November 2026; 2018–2020 applications and certificates from the answer of 3 November 2026; "
+                     "2016–2020 refusals from the answer of 16 September 2026.",
+                     "Certificates issued is the Department's measure of people actually granted citizenship; decisions in a year can relate to applications from earlier years.",
+                     "In 2026, up to 30 October: 37,462 applications received, 12,317 certificates issued, 756 refused (part-year, so not charted).",
+                     revised]),
+        write("cit_median", "Citizenship processing time", "Median time to process a naturalisation application, in months",
+              src("2026-11-03", "3 November 2026"), ["year", "measure"], rows("cit_median"), "none", notes=[revised]),
+        write("cit_backlog", "Citizenship applications waiting", "Naturalisation applications on hand on 1 November 2026, by time in the system",
+              src("2026-11-03", "3 November 2026"), ["year", "measure"], rows("cit_backlog"), "none",
+              notes=["61,391 applications on 1 November 2026 (answer of 1 December 2026).", revised]),
+        write("cit_refugees", "Former refugees granted citizenship", "People granted citizenship who had previously been granted international protection",
+              src("2026-11-26", "26 November 2026"), ["year", "measure"], rows("cit_refugees"), "none",
+              notes=["Includes adults and minors. 2026 to date: 1,005.", revised]),
+    ]
+
+
+BUILDERS = {"flows": build_flows, "ppsn": build_ppsn, "census": build_census, "eurostat": build_eurostat, "work": build_work, "europe": build_europe, "protection": build_protection, "integration": build_integration, "dual": build_dual, "process": build_process}
 
 
 def write_countries():

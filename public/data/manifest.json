@@ -154,6 +154,103 @@
   ]
  },
  {
+  "id": "cit_backlog",
+  "title": "Citizenship applications waiting",
+  "counts": "Naturalisation applications on hand on 1 November 2026, by time in the system",
+  "source": {
+   "name": "Dáil written answer, Minister for Justice (3 November 2026)",
+   "url": "https://www.oireachtas.ie/en/debates/question/2026-11-03/1270/",
+   "licence": "Oireachtas (Open Data) PSI Licence",
+   "downloaded": "2026-12-21"
+  },
+  "coverage": [
+   2026,
+   2026
+  ],
+  "dims": [
+   "year",
+   "measure"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "61,391 applications on 1 November 2026 (answer of 1 December 2026).",
+   "Figures are as given in the Minister's answers and 'may be subject to data cleansing': where answers differ, the most recent is used."
+  ]
+ },
+ {
+  "id": "cit_median",
+  "title": "Citizenship processing time",
+  "counts": "Median time to process a naturalisation application, in months",
+  "source": {
+   "name": "Dáil written answer, Minister for Justice (3 November 2026)",
+   "url": "https://www.oireachtas.ie/en/debates/question/2026-11-03/1270/",
+   "licence": "Oireachtas (Open Data) PSI Licence",
+   "downloaded": "2026-12-21"
+  },
+  "coverage": [
+   2018,
+   2025
+  ],
+  "dims": [
+   "year",
+   "measure"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "Figures are as given in the Minister's answers and 'may be subject to data cleansing': where answers differ, the most recent is used."
+  ]
+ },
+ {
+  "id": "cit_process",
+  "title": "Citizenship applications and decisions",
+  "counts": "Naturalisation applications received, certificates issued and refusals each year",
+  "source": {
+   "name": "Dáil written answer, Minister for Justice (24 November 2026)",
+   "url": "https://www.oireachtas.ie/en/debates/question/2026-11-24/102/",
+   "licence": "Oireachtas (Open Data) PSI Licence",
+   "downloaded": "2026-12-21"
+  },
+  "coverage": [
+   2016,
+   2025
+  ],
+  "dims": [
+   "year",
+   "measure"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "2021–2025 from the answer of 24 November 2026; 2018–2020 applications and certificates from the answer of 3 November 2026; 2016–2020 refusals from the answer of 16 September 2026.",
+   "Certificates issued is the Department's measure of people actually granted citizenship; decisions in a year can relate to applications from earlier years.",
+   "In 2026, up to 30 October: 37,462 applications received, 12,317 certificates issued, 756 refused (part-year, so not charted).",
+   "Figures are as given in the Minister's answers and 'may be subject to data cleansing': where answers differ, the most recent is used."
+  ]
+ },
+ {
+  "id": "cit_refugees",
+  "title": "Former refugees granted citizenship",
+  "counts": "People granted citizenship who had previously been granted international protection",
+  "source": {
+   "name": "Dáil written answer, Minister for Justice (26 November 2026)",
+   "url": "https://www.oireachtas.ie/en/debates/question/2026-11-26/307/",
+   "licence": "Oireachtas (Open Data) PSI Licence",
+   "downloaded": "2026-12-21"
+  },
+  "coverage": [
+   2011,
+   2025
+  ],
+  "dims": [
+   "year",
+   "measure"
+  ],
+  "natLevel": "none",
+  "notes": [
+   "Includes adults and minors. 2026 to date: 1,005.",
+   "Figures are as given in the Minister's answers and 'may be subject to data cleansing': where answers differ, the most recent is used."
+  ]
+ },
+ {
   "id": "citizenship",
   "title": "Citizenships granted",
   "counts": "People granted Irish citizenship (naturalisation and other routes), by former citizenship",

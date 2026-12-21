@@ -127,8 +127,11 @@ export function categoryHeight(labels: string[]): number {
   return rows + 56;
 }
 
-export function rankOption(r: QueryResult, t: ChartTheme, o: { top?: number; labelOf?: (k: string) => string; selected?: string[] }): any {
-  const rows = [...r.series].filter((p) => p.value != null).sort((a, b) => (b.value ?? 0) - (a.value ?? 0)).slice(0, o.top ?? 15).reverse();
+export function rankOption(r: QueryResult, t: ChartTheme, o: { top?: number; labelOf?: (k: string) => string; selected?: string[]; order?: string[] }): any {
+  const pos = (k: string) => { const i = o.order?.indexOf(k) ?? -1; return i < 0 ? Infinity : i; };
+  const rows = [...r.series].filter((p) => p.value != null)
+    .sort(o.order ? (a, b) => pos(a.key[0]) - pos(b.key[0]) : (a, b) => (b.value ?? 0) - (a.value ?? 0))
+    .slice(0, o.top ?? 15).reverse();
   const sel = new Set(o.selected ?? []);
   return {
     ...base(t),
