@@ -4,7 +4,7 @@ import { PyramidCard, RankCard, TrendCard } from '../charts/Viz';
 import { KpiTile } from '../components/KpiTile';
 import type { Dataset } from '../data/types';
 import { useCountries, usePageData } from '../state/page';
-import { PageHead, PageState, groupLabel, latest } from './common';
+import { MIGRATION_YEAR_NOTE, PageHead, PageState, groupLabel, latest } from './common';
 
 const PROFILE_SETS = ['citizenship', 'permits_first', 'work_nat', 'asylum', 'ppsn_country', 'census_res', 'census_occ', 'flows_cit'];
 
@@ -106,7 +106,7 @@ export function CountryProfile() {
         {has('census_occ') && <RankCard data={data} id="census_occ" dim="occ" top={12} opts={{ ...pin('census_occ'), skip: ['year'] }} tall
           title="What they do for work" counts={via('census_occ', 'People at work in April 2022, by occupation')} />}
         {has('flows_cit') && <TrendCard data={data} id="flows_cit" opts={pin('flows_cit')} by="flow" title="Arriving and leaving"
-          counts={via('flows_cit', 'CSO migration estimates, 12 months to April')} />}
+          counts={via('flows_cit', `CSO migration estimates. ${MIGRATION_YEAR_NOTE}`)} />}
       </div>
       {missing.length > 0 && (
         <p className="missing" style={{ marginTop: 20 }}>

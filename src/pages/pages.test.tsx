@@ -92,3 +92,12 @@ test('Applying for citizenship shows the official figures and says what is not r
   expect(text).toMatch(/61,391/);
   expect(text).toMatch(/doesn't record how long applicants had lived here/);
 });
+
+test('the overview spells out the May-to-April migration year', async () => {
+  render(<MemoryRouter initialEntries={['/']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  const h = await screen.findByRole('heading', { level: 1 }, { timeout: 4000 });
+  expect(h.textContent).toMatch(/^Between May \d{4} and April \d{4}, [\d,]+ people moved to Ireland\.$/);
+  const text = document.body.textContent ?? '';
+  expect(text).not.toMatch(/year to April/);
+  expect(text).toMatch(/runs from May to April/);
+});

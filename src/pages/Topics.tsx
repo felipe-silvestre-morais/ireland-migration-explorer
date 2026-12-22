@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { MapCard, PyramidCard, RankCard, ShareCard, TrendCard } from '../charts/Viz';
 import { useFilters } from '../state/filters';
 import { distinct, usePageData } from '../state/page';
-import { GROUP_ORDER, PageHead, PageState, groupLabel, natLabeller } from './common';
+import { GROUP_ORDER, MIGRATION_YEAR_NOTE, PageHead, PageState, groupLabel, natLabeller } from './common';
 
 const DECISION_ORDER = ['Refugee status', 'Subsidiary protection', 'Humanitarian status', 'Refused'];
 
@@ -26,7 +26,7 @@ export function Arrivals() {
       </PageHead>
       <div className="grid">
         <TrendCard data={data} id="flows_cit" size="wide" title="People moving to Ireland, by citizenship" by="nat" stacked events
-          opts={imm} labelOf={groupLabel} order={GROUP_ORDER} counts="People moving to Ireland in the 12 months to April" />
+          opts={imm} labelOf={groupLabel} order={GROUP_ORDER} counts={`People moving to Ireland each year. ${MIGRATION_YEAR_NOTE}`} />
         <PyramidCard data={data} id="flows_age" title="Age and sex of people arriving" opts={imm}
           counts="People moving to Ireland, total over the selected years" />
         <TrendCard data={data} id="flows_age" title="Arrivals by age group" by="age" opts={imm} />

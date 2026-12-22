@@ -16,7 +16,7 @@ export default function About() {
 
       <h2>Reading the charts</h2>
       <ul>
-        <li><strong>Arrivals</strong> are the CSO's estimates of people moving to Ireland in the 12 months to April. The CSO publishes them by broad citizenship group only.</li>
+        <li><strong>Arrivals</strong> are the CSO's estimates of people moving to Ireland in each 12-month period from 1 May to 30 April, so the CSO's 2026 figure covers May 2025 to April 2026. Most other figures on this site use calendar years (January to December). The CSO publishes them by broad citizenship group only.</li>
         <li><strong>PPS numbers</strong> are issued to anyone who works or uses public services. They track new arrivals by country, but not everyone who gets one stays.</li>
         <li><strong>Residence permits</strong> cover people from outside the EU/EEA. EU citizens don't need one, so they don't appear.</li>
         <li><strong>Employment permits</strong> are issued per job, not per person. One person can get a new permit and a renewal.</li>

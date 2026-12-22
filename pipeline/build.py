@@ -172,7 +172,7 @@ def build_flows():
         f, s, a = flow_name(find(r, "flow")), sex_code(find(r, "sex")), age_band(find(r, "age"))
         if f and s and a:
             rows.append([int(find(r, "year")), f, s, a, thousands(r["value"])])
-    out.append(write("flows_age", "Migration by age and sex", "People moving to or from Ireland in the 12 months to April",
+    out.append(write("flows_age", "Migration by age and sex", "People moving to or from Ireland in each year from May to April",
                      cso_source("PEA03", "Estimated Migration by Age Group, Sex"), ["year", "flow", "sex", "age"], rows, "none"))
 
     rows = []
@@ -181,7 +181,7 @@ def build_flows():
             g, s = cso_group(find(r, "citizenship")), sex_code(find(r, "sex"))
             if g and s:
                 rows.append([int(find(r, "year")), flow, s, g, thousands(r["value"])])
-    out.append(write("flows_cit", "Migration by citizenship group", "People moving to or from Ireland in the 12 months to April, by citizenship",
+    out.append(write("flows_cit", "Migration by citizenship group", "People moving to or from Ireland in each year from May to April, by citizenship",
                      cso_source("PEA24", "Estimated Immigration by Citizenship (and PEA23 Emigration)"),
                      ["year", "flow", "sex", "nat"], rows, "group", FLOW_GROUP_MAP,
                      ["The CSO publishes migration by broad citizenship group only, not by individual country."]))
@@ -191,7 +191,7 @@ def build_flows():
         f, s, e = flow_name(find(r, "flow")), sex_code(find(r, "sex")), find(r, "education")
         if f and s and e != "All persons":
             rows.append([int(find(r, "year")), f, s, e, thousands(r["value"])])
-    out.append(write("flows_edu", "Migration by education level", "People aged 15+ moving to or from Ireland in the 12 months to April",
+    out.append(write("flows_edu", "Migration by education level", "People aged 15+ moving to or from Ireland in each year from May to April",
                      cso_source("PEA19", "Estimated Migration Aged 15+ by Education Level"), ["year", "flow", "sex", "edu"], rows, "none"))
     return out
 

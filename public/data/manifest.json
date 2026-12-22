@@ -375,7 +375,7 @@
  {
   "id": "flows_age",
   "title": "Migration by age and sex",
-  "counts": "People moving to or from Ireland in the 12 months to April",
+  "counts": "People moving to or from Ireland in each year from May to April",
   "source": {
    "name": "CSO PEA03: Estimated Migration by Age Group, Sex",
    "licence": "CC BY 4.0, Central Statistics Office",
@@ -397,7 +397,7 @@
  {
   "id": "flows_cit",
   "title": "Migration by citizenship group",
-  "counts": "People moving to or from Ireland in the 12 months to April, by citizenship",
+  "counts": "People moving to or from Ireland in each year from May to April, by citizenship",
   "source": {
    "name": "CSO PEA24: Estimated Immigration by Citizenship (and PEA23 Emigration)",
    "licence": "CC BY 4.0, Central Statistics Office",
@@ -429,7 +429,7 @@
  {
   "id": "flows_edu",
   "title": "Migration by education level",
-  "counts": "People aged 15+ moving to or from Ireland in the 12 months to April",
+  "counts": "People aged 15+ moving to or from Ireland in each year from May to April",
   "source": {
    "name": "CSO PEA19: Estimated Migration Aged 15+ by Education Level",
    "licence": "CC BY 4.0, Central Statistics Office",

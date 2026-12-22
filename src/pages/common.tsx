@@ -44,3 +44,10 @@ export function latest(ds: Dataset, keep: (r: (string | number | null)[]) => boo
 export function netByYear(imm: Map<number, number>, emi: Map<number, number>): [number, number][] {
   return [...imm.keys()].filter((y) => emi.has(y)).sort((a, b) => a - b).map((y) => [y, imm.get(y)! - emi.get(y)!]);
 }
+
+/** The CSO counts migration from 1 May to 30 April; its "2026" is May 2025 to April 2026. */
+export function migrationYear(year: number): string {
+  return `May ${year - 1} to April ${year}`;
+}
+
+export const MIGRATION_YEAR_NOTE = 'Each year runs from May to April: 2026 means May 2025 to April 2026.';
