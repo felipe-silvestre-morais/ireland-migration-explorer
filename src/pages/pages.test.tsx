@@ -101,3 +101,15 @@ test('the overview spells out the May-to-April migration year', async () => {
   expect(text).not.toMatch(/year to April/);
   expect(text).toMatch(/runs from May to April/);
 });
+
+test('the overview has a guide to every other page, with the question each answers', async () => {
+  render(<MemoryRouter initialEntries={['/']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppRoutes /></MemoryRouter>);
+  const guide = await screen.findByRole('region', { name: 'What each page answers' }, { timeout: 4000 });
+  const items = guide.querySelectorAll('li');
+  expect(items.length).toBe(12);
+  for (const li of items) {
+    expect(li.querySelector('a')).not.toBeNull();
+    expect(li.textContent).toMatch(/\?$/);
+  }
+  expect(guide.textContent).toMatch(/Applying/);
+});

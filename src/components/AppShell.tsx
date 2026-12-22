@@ -7,20 +7,20 @@ import { pickFilters, useFilters } from '../state/filters';
 import { fromSearch, toSearch } from '../state/url';
 import { FilterBar } from './FilterBar';
 
-export const NAV = [
+export const NAV: { to: string; label: string; question?: string }[] = [
   { to: '/', label: 'Overview' },
-  { to: '/citizenship', label: 'Citizenship' },
-  { to: '/applying', label: 'Applying' },
-  { to: '/arrivals', label: 'Arrivals' },
-  { to: '/permits', label: 'Permits' },
-  { to: '/work', label: 'Work' },
-  { to: '/living-here', label: 'Living here' },
-  { to: '/asylum', label: 'Asylum' },
-  { to: '/settling-in', label: 'Settling in' },
-  { to: '/europe', label: 'Ireland in Europe' },
-  { to: '/countries', label: 'Countries' },
-  { to: '/about', label: 'About the data' },
-  { to: '/how-it-was-made', label: 'How it was made' },
+  { to: '/citizenship', label: 'Citizenship' , question: 'How many people become Irish each year, and what citizenship did they hold before?' },
+  { to: '/applying', label: 'Applying' , question: 'How many people apply for citizenship, how many are refused, and how long do they wait?' },
+  { to: '/arrivals', label: 'Arrivals' , question: 'Who moves to Ireland and who leaves, by citizenship, age and education?' },
+  { to: '/permits', label: 'Permits' , question: 'How many residence permits are issued each year, to whom, and for what reason?' },
+  { to: '/work', label: 'Work' , question: 'Which employment permits are issued, in which sectors and counties, and what jobs do non-Irish workers do?' },
+  { to: '/living-here', label: 'Living here' , question: 'Where do non-Irish residents live, according to the Census?' },
+  { to: '/asylum', label: 'Asylum' , question: 'How many people seek asylum, where do they come from, and how are their applications decided?' },
+  { to: '/settling-in', label: 'Settling in' , question: 'How many people born abroad are now Irish citizens, and how do they fare in work and income?' },
+  { to: '/europe', label: 'Ireland in Europe' , question: 'How does Ireland compare with other EU countries on citizenship and migration?' },
+  { to: '/countries', label: 'Countries' , question: 'What does the official data say about one nationality?' },
+  { to: '/about', label: 'About the data' , question: 'Where do the numbers come from, and what do they mean?' },
+  { to: '/how-it-was-made', label: 'How it was made' , question: 'Who made this site, how, and why?' },
 ];
 
 type Theme = 'light' | 'dark';
@@ -83,11 +83,50 @@ function Mark() {
   );
 }
 
+type More = 'none' | 'start' | 'end' | 'both';
+
+/** Which edges of a sideways-scrolling bar have more items hidden past them. */
+export function moreSides(left: number, visible: number, total: number): More {
+  const before = left > 4;
+  const after = left + visible < total - 4;
+  return before && after ? 'both' : before ? 'start' : after ? 'end' : 'none';
+}
+
+/** On phones the section links form one row you can swipe; the faded edge shows there is more. */
+function SectionNav({ search, pathname }: { search: string; pathname: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const [more, setMore] = useState<More>('none');
+  const update = () => {
+    const el = ref.current;
+    if (el) setMore(moreSides(el.scrollLeft, el.clientWidth, el.scrollWidth));
+  };
+  useEffect(() => {
+    const el = ref.current;
+    const a = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && a) {
+      // Bring the current page into view only if it is cut off, so the bar starts at the left on the first pages.
+      const box = el.getBoundingClientRect(), link = a.getBoundingClientRect();
+      if (link.left < box.left || link.right > box.right) {
+        el.scrollLeft += link.left - box.left - (box.width - link.width) / 2;
+      }
+    }
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [pathname]);
+  return (
+    <nav className="nav" aria-label="Sections" data-more={more} ref={ref} onScroll={update}>
+      {NAV.map((n) => (
+        <NavLink key={n.to} to={{ pathname: n.to, search }} end={n.to === '/'}>{n.label}</NavLink>
+      ))}
+    </nav>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const [theme, toggleTheme] = useTheme();
-  const [menu, setMenu] = useState(false);
   const location = useLocation();
-  useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [location.pathname]);
+  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
 
   return (
     <>
@@ -96,12 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="masthead">
         <div className="masthead__inner">
           <NavLink to={{ pathname: '/', search: location.search }} className="wordmark"><Mark />Ireland Migration Explorer</NavLink>
-          <button type="button" className="menu-btn" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>Menu</button>
-          <nav className="nav" aria-label="Sections" data-open={menu}>
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={{ pathname: n.to, search: location.search }} end={n.to === '/'}>{n.label}</NavLink>
-            ))}
-          </nav>
+          <SectionNav search={location.search} pathname={location.pathname} />
           <button type="button" className="theme-toggle" onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
             {theme === 'dark' ? '☀' : '☾'}

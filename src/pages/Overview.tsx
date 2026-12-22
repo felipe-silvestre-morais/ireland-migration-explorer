@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { KpiTile } from '../components/KpiTile';
+import { NAV } from '../components/AppShell';
 import { fmt } from '../components/DataTable';
 import { TrendCard } from '../charts/Viz';
 import { usePageData } from '../state/page';
@@ -44,6 +45,18 @@ export default function Overview() {
         <KpiTile label="First residence permits" year={String(perm.year)} value={perm.value} previous={perm.prev} spark={perm.spark} />
       </div>
 
+      <section className="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title" className="section-title">What each page answers</h2>
+        <ul>
+          {NAV.filter((n) => n.question).map((n) => (
+            <li key={n.to}>
+              <Link to={{ pathname: n.to, search }}><strong>{n.label}</strong><span>{n.question}</span></Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <h2 className="section-title">The big picture</h2>
       <div className="grid">
         <TrendCard data={data} id="flows_cit" size="wide" tall title="Who moved to Ireland, by citizenship"
           counts={`People moving to Ireland each year. ${MIGRATION_YEAR_NOTE}`} by="nat" stacked events
